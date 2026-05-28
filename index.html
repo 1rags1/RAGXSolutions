@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RAGX Solutions</title>
+
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="icon" type="image/png" href="assets/favicon.png"/>
+  <link rel="apple-touch-icon" href="assets/favicon.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-container">
+    <div class="logo">RAGX Solutions</div>
+
+    <div class="menu-toggle" id="menuToggle" aria-label="Open menu">
+      <span></span>
+      <span></span>
+    </div>
+
+    <nav id="navMenu">
+      <a href="#home">Home</a>
+      <a href="#services">Services</a>
+      <a href="#products">Products</a>
+      <a href="#about">About</a>
+      <a href="#contact" class="cta">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section id="home" class="panel hero reveal">
+  <div class="container">
+    <div class="hero-line"></div>
+
+    <h1>Building tools and digital experiences.</h1>
+
+    <p class="hero-text">
+      RAGX Solutions builds modern websites and develops internal software products.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="#services" class="btn primary">View Services</a>
+      <a href="#products" class="btn secondary">Explore Products</a>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="services" class="panel reveal light-panel">
+  <div class="container">
+    <div class="section-header">
+      <h2>Services</h2>
+      <p>Premium digital systems built to support business growth and client experience.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Website Development</h3>
+        <p>Modern, high-performance websites designed for trust, clarity, and conversion.</p>
+        <a href="website-service.html" class="btn primary">Learn More</a>
+      </div>
+
+      <div class="card">
+        <h3>AI Receptionist Setup</h3>
+        <p>Automated intake and response systems that help capture every opportunity.</p>
+        <a href="communication-service.html" class="btn primary">Learn More</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="products" class="panel reveal">
+  <div class="container">
+    <div class="section-header">
+      <h2>Products</h2>
+      <p>Internal tools developed to solve real operational and market problems.</p>
+    </div>
+
+    <div class="product-card">
+      <div class="product-head">
+        <h3>RAGX Trader</h3>
+        <span class="product-status">Status: Live Demo</span>
+      </div>
+      <p>
+        Private market intelligence dashboard with live charts and AI-assisted trading insights.
+      </p>
+      <div class="product-meta">
+        <span class="lock-note" aria-label="Invite Access Required">&#128274; Invite Access Required</span>
+      </div>
+      <a href="https://trader.ragxsolutions.com" target="_blank" rel="noopener noreferrer" class="btn primary">Access RAGX Trader</a>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="about" class="panel reveal light-panel">
+  <div class="container">
+    <div class="section-header">
+      <h2>About RAGX Solutions</h2>
+      <p>
+        RAGX Solutions is an independent digital solutions studio that builds modern websites, automation systems,
+        and internal software products. It combines client services with product development and focuses on
+        clean design, practical systems, and fast execution.
+      </p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-feature-card">
+        <h3>Client-Focused Builds</h3>
+        <p>Modern websites and digital systems for local businesses.</p>
+      </div>
+      <div class="about-feature-card">
+        <h3>Product Development</h3>
+        <p>Internal tools like RAGX Trader built to explore real-world software and data systems.</p>
+      </div>
+      <div class="about-feature-card">
+        <h3>Practical Execution</h3>
+        <p>Clean, responsive, deployment-ready projects designed to actually work.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="contact" class="panel reveal light-panel">
+  <div class="container">
+    <div class="contact-box">
+      <h2>Contact</h2>
+      <p>Send your questions, goals, and project details. We will respond directly by email.</p>
+
+      <form id="contactForm" class="contact-form" novalidate>
+        <label for="contactSubject">Subject</label>
+        <input id="contactSubject" name="subject" type="text" placeholder="Example: New website for my business" required>
+
+        <label for="contactEmail">Your Email</label>
+        <input id="contactEmail" name="email" type="email" placeholder="you@business.com" required>
+
+        <label for="contactMessage">Questions, comments, or concerns</label>
+        <textarea id="contactMessage" name="message" rows="6" placeholder="Tell us what you need and any details we should know." required></textarea>
+
+        <button type="submit" class="btn primary contact-submit">Send Message</button>
+        <p id="contactStatus" class="contact-status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p>© 2026 RAGX Solutions. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
