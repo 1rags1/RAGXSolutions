@@ -1,152 +1,155 @@
-// SMOOTH SCROLL FOR INTERNAL LINKS
-// Uses a manual animation so it still works when the OS/browser turns off
-// programmatic smooth scrolling (e.g. Windows "Reduce motion" / accessibility).
-function getScrollTargetY(el) {
-  const navbar = document.querySelector('.navbar');
-  const headerOffset = navbar ? navbar.offsetHeight + 12 : 0;
-  return el.getBoundingClientRect().top + window.scrollY - headerOffset;
-}
+(function () {
+  "use strict";
 
-function prefersReducedMotion() {
-  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+  var navbar = document.getElementById("navbar");
+  var menuToggle = document.getElementById("menuToggle");
+  var siteNav = document.getElementById("siteNav");
+  var yearEl = document.getElementById("year");
+  var contactForm = document.getElementById("contactForm");
+  var contactStatus = document.getElementById("contactStatus");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function smoothScrollToElement(el) {
-  const y = getScrollTargetY(el);
-  if (prefersReducedMotion()) {
-    window.scrollTo(0, y);
-    return;
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
   }
 
-  const startY = window.scrollY;
-  const distance = y - startY;
-  const duration = Math.min(900, Math.max(350, Math.abs(distance) * 0.45));
-  let startTime = null;
-
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-  }
-
-  function step(now) {
-    if (startTime === null) startTime = now;
-    const t = Math.min((now - startTime) / duration, 1);
-    window.scrollTo(0, startY + distance * easeOutCubic(t));
-    if (t < 1) requestAnimationFrame(step);
-  }
-
-  requestAnimationFrame(step);
-}
-
-document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-  anchor.addEventListener(
-    'click',
-    function (e) {
-      const targetId = this.getAttribute('href');
-      const target = targetId ? document.querySelector(targetId) : null;
-
-      if (target) {
-        e.preventDefault();
-        smoothScrollToElement(target);
-      }
-    },
-    { passive: false }
-  );
-});
-
-
-// SCROLL ANIMATIONS
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry, index) => {
-    if (entry.isIntersecting) {
-      entry.target.style.transitionDelay = `${index * 0.08}s`;
-      entry.target.classList.add('active');
+  function onScroll() {
+    if (!navbar) return;
+    if (window.scrollY > 12) {
+      navbar.classList.add("is-scrolled");
+    } else {
+      navbar.classList.remove("is-scrolled");
     }
-  });
-}, { threshold: 0.15 });
-
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-
-// NAVBAR EFFECT
-const navbar = document.querySelector('.navbar');
-
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 40) {
-    navbar.style.background = "rgba(15,15,15,0.95)";
-    navbar.style.borderBottom = "1px solid rgba(255,255,255,0.1)";
-  } else {
-    navbar.style.background = "rgba(15,15,15,0.85)";
-    navbar.style.borderBottom = "1px solid rgba(255,255,255,0.08)";
   }
-});
 
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
-// MOBILE MENU
-const toggle = document.getElementById('menuToggle');
-const nav = document.getElementById('navMenu');
+  if (menuToggle && siteNav) {
+    menuToggle.addEventListener("click", function () {
+      var open = siteNav.classList.toggle("active");
+      menuToggle.classList.toggle("open", open);
+      menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
 
-if (toggle && nav) {
-  toggle.addEventListener('click', () => {
-    nav.classList.toggle('active');
-    toggle.classList.toggle('open');
-  });
+    siteNav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        siteNav.classList.remove("active");
+        menuToggle.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
 
-  document.addEventListener('click', (e) => {
-    if (!nav.contains(e.target) && !toggle.contains(e.target)) {
-      nav.classList.remove('active');
-      toggle.classList.remove('open');
-    }
-  });
-
-  document.querySelectorAll('#navMenu a').forEach(link => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('active');
-      toggle.classList.remove('open');
+  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+    anchor.addEventListener("click", function (e) {
+      var id = anchor.getAttribute("href");
+      if (!id || id === "#") return;
+      var target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     });
   });
-}
 
-// CONTACT FORM
-const contactForm = document.getElementById('contactForm');
-const contactStatus = document.getElementById('contactStatus');
+  var sections = document.querySelectorAll("section[id]");
+  var navLinks = document.querySelectorAll('.site-nav a[href^="#"]');
 
-if (contactForm && contactStatus) {
-  contactForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  if (sections.length && navLinks.length) {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var id = entry.target.getAttribute("id");
+          navLinks.forEach(function (link) {
+            link.classList.toggle("is-active", link.getAttribute("href") === "#" + id);
+          });
+        });
+      },
+      { rootMargin: "-40% 0px -50% 0px", threshold: 0 }
+    );
+    sections.forEach(function (section) {
+      observer.observe(section);
+    });
+  }
 
-    const formData = new FormData(contactForm);
-    const payload = {
-      subject: String(formData.get('subject') || '').trim(),
-      email: String(formData.get('email') || '').trim(),
-      message: String(formData.get('message') || '').trim()
-    };
-
-    if (!payload.subject || !payload.email || !payload.message) {
-      contactStatus.textContent = 'Please fill out all fields before sending.';
-      contactStatus.className = 'contact-status error';
-      return;
-    }
-
-    contactStatus.textContent = 'Sending...';
-    contactStatus.className = 'contact-status';
-
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+  var revealEls = document.querySelectorAll(".reveal");
+  if (revealEls.length) {
+    if (reduceMotion) {
+      revealEls.forEach(function (el) {
+        el.classList.add("active");
       });
+    } else {
+      var revealObserver = new IntersectionObserver(
+        function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("active");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      );
+      revealEls.forEach(function (el) {
+        revealObserver.observe(el);
+      });
+    }
+  }
 
-      if (!response.ok) {
-        throw new Error('Request failed');
+  if (contactForm) {
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!contactStatus) return;
+
+      contactStatus.textContent = "";
+      contactStatus.className = "contact-status";
+
+      var submitBtn = contactForm.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending…";
       }
 
-      contactStatus.textContent = 'Message sent successfully. We will reply soon.';
-      contactStatus.className = 'contact-status success';
-      contactForm.reset();
-    } catch (error) {
-      contactStatus.textContent = 'Could not send message right now. Please try again shortly.';
-      contactStatus.className = 'contact-status error';
-    }
-  });
-}
+      var payload = {
+        subject: contactForm.elements.name.value.trim(),
+        email: contactForm.elements.email.value.trim(),
+        message: contactForm.elements.message.value.trim(),
+      };
+
+      fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (result.ok) {
+            contactStatus.textContent = "Message sent. We will be in touch shortly.";
+            contactStatus.classList.add("success");
+            contactForm.reset();
+          } else {
+            throw new Error((result.data && result.data.error) || "Something went wrong.");
+          }
+        })
+        .catch(function (err) {
+          contactStatus.textContent = err.message || "Unable to send. Please try again.";
+          contactStatus.classList.add("error");
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send message";
+          }
+        });
+    });
+  }
+
+  if (document.querySelector(".sticky-cta-footer")) {
+    document.body.classList.add("has-sticky-cta");
+  }
+})();
