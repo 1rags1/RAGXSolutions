@@ -1,0 +1,66 @@
+{
+  "slug": "landscaping",
+  "demo": true,
+  "business": {
+    "name": "Demo Lawn & Landscape",
+    "shortName": "Demo Lawn",
+    "trade": "Landscaping",
+    "schemaType": "LandscapingBusiness",
+    "phone": "(469) 555-0142",
+    "phoneE164": "+14695550142",
+    "email": "hello@example.com",
+    "city": "McKinney",
+    "region": "TX",
+    "hours": "Mon–Sat, 7 am – 6 pm",
+    "license": "Fully insured. Irrigation work by a TCEQ licensed irrigator.",
+    "founded": "2016",
+    "rating": "4.9",
+    "reviewCount": "87"
+  },
+  "theme": {
+    "primary": "#1f6f43",
+    "primaryDark": "#14502f",
+    "accent": "#f2b134",
+    "tint": "#eef6f0"
+  },
+  "seo": {
+    "title": "Lawn Care & Landscaping in McKinney, TX | Demo Lawn & Landscape",
+    "description": "Weekly mowing, landscape installs, sod, mulch and irrigation repair across McKinney, Allen, Frisco and Prosper. Free quotes within 24 hours. Call (469) 555-0142."
+  },
+  "hero": {
+    "eyebrow": "McKinney · Allen · Frisco · Prosper",
+    "headline": "A yard you're proud of, without lifting a finger.",
+    "subhead": "Weekly mowing, new landscaping and irrigation repair from a local crew that shows up when we say we will. Free quote within 24 hours.",
+    "primaryCta": "Get a free quote",
+    "trust": ["4.9★ from 87 Google reviews", "Fully insured", "Same crew every visit"]
+  },
+  "promo": "Spring cleanup spots fill by March. Book yours now and lock in this season's pricing.",
+  "services": [
+    { "icon": "mower", "name": "Weekly lawn care", "text": "Mow, edge, blow and trim on the same day every week, from March to November." },
+    { "icon": "leaf", "name": "Landscape design & install", "text": "Beds, shrubs, trees and stone borders, planned around Texas heat and your budget." },
+    { "icon": "drop", "name": "Irrigation repair", "text": "Broken heads, leaks and controller set-up, so you stop paying to water the sidewalk." },
+    { "icon": "grid", "name": "Sod & seasonal color", "text": "New sod, mulch refresh and seasonal flowers that make the front of the house pop." },
+    { "icon": "broom", "name": "Spring & fall cleanup", "text": "Leaves, debris, bed edging and pruning in one visit." },
+    { "icon": "tree", "name": "Tree & shrub trimming", "text": "Shaping and clearance trimming to keep the house, roof and sidewalk clear." }
+  ],
+  "steps": [
+    { "name": "Tell us about your yard", "text": "Call, text or send the form. Takes about a minute." },
+    { "name": "Get a clear quote", "text": "We visit or use photos and send a fixed price within 24 hours." },
+    { "name": "We handle the rest", "text": "Same crew, same day each week, and a text when we're on the way." }
+  ],
+  "reviews": [
+    { "name": "Sample review", "text": "Showed up on time every week all summer and the edges are perfect. Best lawn on the street." },
+    { "name": "Sample review", "text": "They fixed three broken sprinkler heads in an hour and our water bill dropped the next month." },
+    { "name": "Sample review", "text": "Quote came back the same day and the price was exactly what they said. Easy to work with." }
+  ],
+  "areas": ["McKinney", "Allen", "Frisco", "Prosper", "Plano", "Fairview", "Melissa", "Celina"],
+  "faqs": [
+    { "q": "Do I need to be home for the quote?", "a": "No. Most quotes are done from the street or from photos you text us." },
+    { "q": "Are you insured?", "a": "Yes, we carry general liability insurance and can send a certificate on request." },
+    { "q": "Do you lock me into a contract?", "a": "No. Weekly service is month to month. Cancel anytime with a text." },
+    { "q": "How do I pay?", "a": "Card or bank transfer after each month of service. No deposit for weekly care." }
+  ],
+  "quote": {
+    "serviceOptions": ["Weekly lawn care", "Landscape design & install", "Irrigation repair", "Sod / mulch / color", "Cleanup", "Something else"]
+  }
+}
