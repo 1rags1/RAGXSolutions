@@ -15,7 +15,7 @@ export const SITE = {
   email: "ragxsolutions@gmail.com",
   // Set the business phone before launch, e.g. { display: "(469) 555-0100", e164: "+14695550100" }.
   // While null, every call button falls back to the quote form.
-  phone: null,
+  phone: { display: "(469) 314-9514", e164: "+14693149514" },
   // Legal entity RAGX operates under (dad's LLC, as a DBA). Shown in the footer once set; A2P review checks it.
   legalName: null,
   city: "McKinney",

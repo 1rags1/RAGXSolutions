@@ -6,7 +6,7 @@ const { env, enabled, parseForm, validRequest, twiml, forbidden, sendSms, texted
 
 const MISSED = new Set(['no-answer', 'busy', 'failed', 'canceled']);
 const TEXTBACK_DEFAULT =
-  "Hi, this is Raghav at RAGX Solutions. Sorry I missed your call! What can I help you with? I'll call you back shortly. Reply STOP to opt out.";
+  "Sorry we missed your call, this is RAGX Solutions. How can we help? Reply STOP to opt out.";
 
 async function handleMissed(caller) {
   const tasks = [];

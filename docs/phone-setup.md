@@ -22,13 +22,17 @@ Site settings → Environment variables. Never put these in the repo or in chat.
 
 ## 2. Twilio number configuration
 
-Phone Numbers → Manage → Active numbers → your number:
+Business number: (469) 314-9514. Today its "A call comes in" points to the TwiML Bin "Forward to cell".
+Keep that until the new site is live on ragxsolutions.com, then switch the number to these webhooks
+(you make this change; nothing here touches your Twilio account). Keep the TwiML Bin so you can switch back.
+
+Phone Numbers → Manage → Active numbers → (469) 314-9514:
 
 - **Voice → A call comes in:** Webhook, `https://ragxsolutions.com/.netlify/functions/voice`, HTTP POST
 - **Messaging → A message comes in:** Webhook, `https://ragxsolutions.com/.netlify/functions/sms`, HTTP POST
 
 Use the full `/.netlify/functions/...` URL (not a redirect), or the signature check fails and Twilio gets a 403.
-Calls work as soon as the site with these functions is live, even before A2P approval.
+Calls, voicemail and missed-call emails work as soon as you switch, even before A2P approval. Only the texts wait.
 
 ## 3. When A2P is approved
 
