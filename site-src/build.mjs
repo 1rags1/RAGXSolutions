@@ -50,6 +50,17 @@ function schema() {
   return JSON.stringify(s);
 }
 
+// Adds data-label="<column header>" to every table cell so tables can stack into cards on phones.
+function labelTables(html) {
+  return html.replace(/<table[\s\S]*?<\/table>/g, (table) => {
+    const heads = [...table.matchAll(/<th>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+    return table.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/g, (row, attrs, cells) => {
+      let i = 0;
+      return `<tr${attrs}>${cells.replace(/<td>/g, () => `<td data-label="${heads[i++] || ""}">`)}</tr>`;
+    });
+  });
+}
+
 function layout(meta, body) {
   const url = SITE.url + meta.path;
   return `<!DOCTYPE html>
@@ -134,7 +145,7 @@ for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".html")).sort
     .replaceAll("{{spots}}", String(SITE.foundingSpotsLeft))
     .replaceAll("{{email}}", SITE.email)
     .replaceAll("{{areas}}", SITE.areas.map(esc).join(", "));
-  writeFileSync(join(root, file), layout(meta, body));
+  writeFileSync(join(root, file), layout(meta, labelTables(body)));
   if (!meta.noindex) built.push(meta.path);
   console.log(`built ${file}`);
 }
