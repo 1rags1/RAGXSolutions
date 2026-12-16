@@ -17,7 +17,7 @@ export const SITE = {
   // While null, every call button falls back to the quote form.
   phone: { display: "(469) 314-9514", e164: "+14693149514" },
   // Legal entity RAGX operates under (dad's LLC, as a DBA). Shown in the footer once set; A2P review checks it.
-  legalName: null,
+  legalName: "RSR Entertainment",
   city: "McKinney",
   region: "TX",
   areas: ["McKinney", "Allen", "Frisco", "Prosper", "Plano", "Melissa", "Celina", "Fairview"],
