@@ -32,35 +32,114 @@
     "headline": "No AC? No heat? We'll be there today.",
     "subhead": "Same-day repair, honest flat-rate pricing and new systems installed in a day. A real person answers, 7 days a week.",
     "primaryCta": "Book a service call",
-    "trust": ["4.9★ from 142 Google reviews", "TDLR licensed", "Same-day service"]
+    "trust": [
+      "4.9★ from 142 Google reviews",
+      "TDLR licensed",
+      "Same-day service"
+    ]
   },
   "promo": "Furnace safety check: $79 this month. Book before the next cold snap.",
   "services": [
-    { "icon": "snow", "name": "AC repair", "text": "Warm air, strange noises or a unit that won't turn on. Most repairs done on the first visit." },
-    { "icon": "flame", "name": "Heating & furnace repair", "text": "Gas furnaces and heat pumps fixed fast, before the next freeze." },
-    { "icon": "box", "name": "New system installs", "text": "Right-sized, high-efficiency systems with financing and a clear, written price." },
-    { "icon": "check", "name": "Maintenance plans", "text": "Two tune-ups a year, priority scheduling and no overtime charges." },
-    { "icon": "fan", "name": "Indoor air quality", "text": "Filters, purifiers and duct cleaning for allergies and dust." },
-    { "icon": "gauge", "name": "Thermostats", "text": "Smart thermostat installs set up so they actually save you money." }
+    {
+      "icon": "snow",
+      "name": "AC repair",
+      "text": "Warm air, strange noises or a unit that won't turn on. Most repairs done on the first visit."
+    },
+    {
+      "icon": "flame",
+      "name": "Heating & furnace repair",
+      "text": "Gas furnaces and heat pumps fixed fast, before the next freeze."
+    },
+    {
+      "icon": "box",
+      "name": "New system installs",
+      "text": "Right-sized, high-efficiency systems with financing and a clear, written price."
+    },
+    {
+      "icon": "check",
+      "name": "Maintenance plans",
+      "text": "Two tune-ups a year, priority scheduling and no overtime charges."
+    },
+    {
+      "icon": "fan",
+      "name": "Indoor air quality",
+      "text": "Filters, purifiers and duct cleaning for allergies and dust."
+    },
+    {
+      "icon": "gauge",
+      "name": "Thermostats",
+      "text": "Smart thermostat installs set up so they actually save you money."
+    }
   ],
   "steps": [
-    { "name": "Call or book online", "text": "A real person answers. Pick a time window that works for you." },
-    { "name": "Upfront price", "text": "Your tech diagnoses the problem and gives a flat price before any work starts." },
-    { "name": "Fixed and followed up", "text": "Most repairs done the same visit, and we check in the next day." }
+    {
+      "name": "Call or book online",
+      "text": "A real person answers. Pick a time window that works for you."
+    },
+    {
+      "name": "Upfront price",
+      "text": "Your tech diagnoses the problem and gives a flat price before any work starts."
+    },
+    {
+      "name": "Fixed and followed up",
+      "text": "Most repairs done the same visit, and we check in the next day."
+    }
   ],
   "reviews": [
-    { "name": "Sample review", "text": "AC died on a 104° day. They answered on the first ring and had it running by 5 pm." },
-    { "name": "Sample review", "text": "Gave us three options for a new system with no pressure. Install took one day." },
-    { "name": "Sample review", "text": "Tech explained exactly what was wrong and the price was what they quoted on the phone." }
+    {
+      "name": "Sample review",
+      "text": "AC died on a 104° day. They answered on the first ring and had it running by 5 pm."
+    },
+    {
+      "name": "Sample review",
+      "text": "Gave us three options for a new system with no pressure. Install took one day."
+    },
+    {
+      "name": "Sample review",
+      "text": "Tech explained exactly what was wrong and the price was what they quoted on the phone."
+    }
   ],
-  "areas": ["McKinney", "Allen", "Frisco", "Prosper", "Plano", "Fairview", "Melissa", "Celina"],
+  "areas": [
+    "McKinney",
+    "Allen",
+    "Frisco",
+    "Prosper",
+    "Plano",
+    "Fairview",
+    "Melissa",
+    "Celina"
+  ],
   "faqs": [
-    { "q": "Do you charge for a service call?", "a": "Our diagnostic fee is waived when you approve the repair." },
-    { "q": "Are you licensed?", "a": "Yes. Our license number is in the footer of every page and on every invoice." },
-    { "q": "Do you offer financing?", "a": "Yes, on new systems, with approval in minutes." },
-    { "q": "Do you work weekends?", "a": "Yes, 7 days a week, and emergency calls 24/7." }
+    {
+      "q": "Do you charge for a service call?",
+      "a": "Our diagnostic fee is waived when you approve the repair."
+    },
+    {
+      "q": "Are you licensed?",
+      "a": "Yes. Our license number is in the footer of every page and on every invoice."
+    },
+    {
+      "q": "Do you offer financing?",
+      "a": "Yes, on new systems, with approval in minutes."
+    },
+    {
+      "q": "Do you work weekends?",
+      "a": "Yes, 7 days a week, and emergency calls 24/7."
+    }
   ],
   "quote": {
-    "serviceOptions": ["AC repair", "Heating repair", "New system quote", "Maintenance plan", "Air quality", "Something else"]
+    "serviceOptions": [
+      "AC repair",
+      "Heating repair",
+      "New system quote",
+      "Maintenance plan",
+      "Air quality",
+      "Something else"
+    ]
+  },
+  "heroCard": {
+    "title": "Need help now?",
+    "text": "Call and a real person answers. Or send a request and we'll text you back within minutes.",
+    "button": "Send a request"
   }
 }

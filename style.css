@@ -81,13 +81,17 @@ p{margin:0 0 1em}
 .plan li{padding:8px 0 8px 26px;border-top:1px solid var(--line);position:relative}
 .plan li::before{content:"✓";position:absolute;left:2px;color:var(--navy-2);font-weight:800}
 
-.demos{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:28px}
-.demo{display:grid;gap:4px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:box-shadow .15s}
+.demos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.demo{display:grid;gap:4px;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:box-shadow .15s}
 .demo:hover{box-shadow:var(--shadow)}
 .demo span:last-child{color:var(--muted)}
 .demo-swatch{height:120px;border-radius:10px;margin-bottom:12px}
 .demo-green{background:linear-gradient(135deg,#14502f,#1f6f43 60%,#f2b134)}
 .demo-blue{background:linear-gradient(135deg,#123761,#1b4f8a 60%,#f26b2a)}
+.demo-teal{background:linear-gradient(135deg,#0a4457,#0f5e7a 60%,#ffb703)}
+.cards-2{grid-template-columns:repeat(2,1fr)}
+.trade-card h3{font-size:1.3rem}
+.trade-offer{font-weight:650;color:var(--ink)!important}
 
 .steps{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
 .steps li{background:#fff;border-radius:var(--radius);padding:26px;counter-increment:s}
@@ -148,7 +152,7 @@ p{margin:0 0 1em}
   .hero{padding:44px 0 52px}
   .hero-grid,.about,.contact-grid,.two-col,.footer-grid{grid-template-columns:1fr;gap:32px}
   .cta-row .btn{flex:1 1 100%}
-  .cards,.plans,.steps,.demos,.strip-row{grid-template-columns:1fr}
+  .cards,.cards-2,.plans,.steps,.demos,.strip-row{grid-template-columns:1fr}
   .strip-row{gap:10px}
   .section{padding:56px 0}
   .plan-for{min-height:0}

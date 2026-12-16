@@ -16,6 +16,8 @@ export const SITE = {
   // Set the business phone before launch, e.g. { display: "(469) 555-0100", e164: "+14695550100" }.
   // While null, every call button falls back to the quote form.
   phone: null,
+  // Legal entity RAGX operates under (dad's LLC, as a DBA). Shown in the footer once set; A2P review checks it.
+  legalName: null,
   city: "McKinney",
   region: "TX",
   areas: ["McKinney", "Allen", "Frisco", "Prosper", "Plano", "Melissa", "Celina", "Fairview"],
@@ -121,7 +123,7 @@ ${body.trim()}
       <p><a href="/privacy">Privacy &amp; SMS terms</a> · <a href="/terms">Terms &amp; refunds</a></p>
     </div>
   </div>
-  <p class="wrap copyright">© <span data-year>2026</span> RAGX Solutions</p>
+  <p class="wrap copyright">© <span data-year>2026</span> RAGX Solutions${SITE.legalName ? `, a trade name of ${esc(SITE.legalName)}` : ""}</p>
 </footer>
 <div class="mobile-bar">
   ${callButton("btn btn-dark", "Call")}

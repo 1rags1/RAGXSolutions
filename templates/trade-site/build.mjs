@@ -139,9 +139,9 @@ ${nav(d)}
         <ul class="trust">${h.trust.map((t) => `<li>${icon("check")}${esc(t)}</li>`).join("")}</ul>
       </div>
       <div class="hero-card" aria-label="Quick quote">
-        <p class="hero-card-title">Free quote in 24 hours</p>
-        <p class="hero-card-text">Tell us what you need and we'll text you a price. No obligation.</p>
-        <a class="btn btn-primary btn-block" href="#quote">Start my quote</a>
+        <p class="hero-card-title">${esc(d.heroCard?.title || "Free quote in 24 hours")}</p>
+        <p class="hero-card-text">${esc(d.heroCard?.text || "Tell us what you need and we'll text you a price. No obligation.")}</p>
+        <a class="btn btn-primary btn-block" href="#quote">${esc(d.heroCard?.button || "Start my quote")}</a>
         <p class="hero-card-or">or call <a href="tel:${b.phoneE164}">${esc(b.phone)}</a></p>
         <p class="hero-card-hours">${esc(b.hours)}</p>
       </div>
