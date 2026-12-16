@@ -1,0 +1,145 @@
+{
+  "slug": "plumbing",
+  "demo": true,
+  "business": {
+    "name": "Demo Plumbing Co.",
+    "shortName": "Demo Plumbing",
+    "trade": "Plumbing",
+    "schemaType": "Plumber",
+    "phone": "(469) 555-0163",
+    "phoneE164": "+14695550163",
+    "email": "hello@example.com",
+    "city": "McKinney",
+    "region": "TX",
+    "hours": "Mon–Sat, 7 am – 7 pm. Emergency calls 24/7.",
+    "license": "Texas State Board of Plumbing Examiners license M-00000 (sample license number).",
+    "founded": "2010",
+    "rating": "4.8",
+    "reviewCount": "203"
+  },
+  "theme": {
+    "primary": "#0f5e7a",
+    "primaryDark": "#0a4457",
+    "accent": "#ffb703",
+    "tint": "#ecf5f8"
+  },
+  "seo": {
+    "title": "Plumber in McKinney, TX | Burst Pipes, Water Heaters, Leaks | Demo Plumbing Co.",
+    "description": "24/7 emergency plumbing in McKinney, Allen, Frisco and Prosper: burst and frozen pipes, water heaters, leaks and drains. Licensed, upfront prices. Call (469) 555-0163."
+  },
+  "hero": {
+    "eyebrow": "McKinney · Allen · Frisco · Prosper",
+    "headline": "Burst pipe? Leak? We pick up, day or night.",
+    "subhead": "Licensed plumbers on call 24/7 for frozen and burst pipes, water heaters, leaks and clogged drains. Upfront prices before we start.",
+    "primaryCta": "Request a plumber",
+    "trust": [
+      "4.8★ from 203 Google reviews",
+      "Licensed & insured",
+      "24/7 emergency service"
+    ]
+  },
+  "promo": "Freeze warning? Know where your main water shut-off is. Call us and we'll walk you through it, free.",
+  "services": [
+    {
+      "icon": "snow",
+      "name": "Frozen & burst pipes",
+      "text": "Fast shut-off, repair and cleanup help when a freeze cracks a line."
+    },
+    {
+      "icon": "flame",
+      "name": "Water heaters",
+      "text": "Repair and same-day replacement for tank and tankless heaters."
+    },
+    {
+      "icon": "drop",
+      "name": "Leak detection & repair",
+      "text": "Slab leaks, ceiling stains and running meters found and fixed."
+    },
+    {
+      "icon": "gauge",
+      "name": "Drain cleaning",
+      "text": "Kitchen, bath and main-line clogs cleared, with camera inspection if needed."
+    },
+    {
+      "icon": "box",
+      "name": "Fixtures & repipes",
+      "text": "Toilets, faucets, disposals and whole-home repipes done right."
+    },
+    {
+      "icon": "check",
+      "name": "Plumbing inspections",
+      "text": "Pre-sale and annual checks so small problems don't become floods."
+    }
+  ],
+  "steps": [
+    {
+      "name": "Call or request online",
+      "text": "A real person answers 24/7 and tells you what to do right now."
+    },
+    {
+      "name": "Upfront price",
+      "text": "Your plumber finds the problem and quotes a flat price before any work."
+    },
+    {
+      "name": "Fixed and cleaned up",
+      "text": "We fix it, clean up, and check in the next day."
+    }
+  ],
+  "reviews": [
+    {
+      "name": "Sample review",
+      "text": "Pipe burst in the garage at 2 am during the freeze. They answered and had someone here within the hour."
+    },
+    {
+      "name": "Sample review",
+      "text": "Water heater replaced the same day, and the price matched the quote exactly."
+    },
+    {
+      "name": "Sample review",
+      "text": "Found a slab leak two other companies missed. Honest and tidy."
+    }
+  ],
+  "areas": [
+    "McKinney",
+    "Allen",
+    "Frisco",
+    "Prosper",
+    "Plano",
+    "Fairview",
+    "Melissa",
+    "Celina"
+  ],
+  "faqs": [
+    {
+      "q": "Do you really answer at night?",
+      "a": "Yes. Emergency calls are answered 24/7, including holidays."
+    },
+    {
+      "q": "Are you licensed?",
+      "a": "Yes. Our Texas plumbing license number is in the footer of every page and on every invoice."
+    },
+    {
+      "q": "What should I do if a pipe bursts?",
+      "a": "Turn off the main water shut-off, then call us. We'll talk you through it while we're on the way."
+    },
+    {
+      "q": "Do you charge a trip fee?",
+      "a": "Our diagnostic fee is waived when you approve the repair."
+    }
+  ],
+  "quote": {
+    "serviceOptions": [
+      "Burst or frozen pipe",
+      "Water heater",
+      "Leak",
+      "Clogged drain",
+      "Fixture install",
+      "Something else"
+    ]
+  },
+  "heroCard": {
+    "title": "Need help now?",
+    "text": "Call and a real person answers. Or send a request and we'll text you back within minutes.",
+    "button": "Send a request"
+  }
+}

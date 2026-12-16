@@ -3,6 +3,7 @@ const fs = require('fs');
 const express = require('express');
 const nodemailer = require('nodemailer');
 const dotenv = require('dotenv');
+const { parseLead, leadEmail } = require('./lib/lead');
 
 const envPath = fs.existsSync(path.join(__dirname, '.env'))
   ? path.join(__dirname, '.env')
@@ -32,37 +33,15 @@ transporter.verify((error) => {
 });
 
 app.post('/api/contact', async (req, res) => {
-  const subject = String(req.body?.subject || '').trim();
-  const email = String(req.body?.email || '').trim();
-  const message = String(req.body?.message || '').trim();
-
-  if (!subject || !email || !message) {
-    return res.status(400).json({ error: 'All fields are required.' });
-  }
+  const { lead, error } = parseLead(req.body || {});
+  if (error) return res.status(400).json({ error });
 
   const receiver = process.env.CONTACT_RECEIVER || process.env.SMTP_USER;
-
   try {
-    await transporter.sendMail({
-      from: `"RAGX Website Contact" <${process.env.SMTP_USER}>`,
-      to: receiver,
-      replyTo: email,
-      subject: `Website Contact: ${subject}`,
-      text: [
-        `From: ${email}`,
-        '',
-        'Message:',
-        message
-      ].join('\n')
-    });
-
+    await transporter.sendMail(leadEmail(lead, receiver, process.env.SMTP_USER));
     return res.status(200).json({ ok: true });
-  } catch (error) {
-    console.error('Contact email send failed:', {
-      message: error?.message,
-      code: error?.code,
-      response: error?.response
-    });
+  } catch (err) {
+    console.error('Lead email failed:', err?.message);
     return res.status(500).json({ error: 'Email delivery failed.' });
   }
 });
