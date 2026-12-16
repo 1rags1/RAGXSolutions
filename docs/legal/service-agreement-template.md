@@ -3,7 +3,7 @@
 > Template only, not legal advice. Have a Texas attorney or a small-business clinic review it before first use.
 > Fill in everything in [brackets].
 
-**Between:** RAGX Solutions [LLC] ("RAGX"), McKinney, Texas, and [Client legal name] ("Client").
+**Between:** [LLC legal name, exactly as on its EIN letter], doing business as RAGX Solutions ("RAGX"), McKinney, Texas, and [Client legal name] ("Client").
 **Start date:** [date]
 
 ## 1. Services
@@ -55,6 +55,9 @@ claim. Neither party is liable for lost profits.
 
 ## Signatures
 
-RAGX Solutions: ____________________  Date: ________
+[LLC legal name] d/b/a RAGX Solutions
+By: ____________________  Name: ____________________  Title: ________  Date: ________
+
+(The person signing for RAGX must be authorized by the LLC to sign contracts for it.)
 
 Client: ____________________  Title: ________  Date: ________
