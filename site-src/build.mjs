@@ -38,7 +38,9 @@ function callButton(cls, label) {
 
 function faqSchema(body) {
   const strip = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-  const qa = [...body.matchAll(/<details[^>]*><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)];
+  const qa = [...body.matchAll(/<details[^>]*><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].filter(
+    ([, q]) => q.trim().endsWith("?")
+  );
   if (!qa.length) return "";
   return JSON.stringify({
     "@context": "https://schema.org",
@@ -93,7 +95,8 @@ function labelTables(html) {
 }
 
 // Plans: the single source of truth for package prices on every page.
-// Founding prices are what clients pay now; regular prices are shown small for reference.
+// Founding prices are what clients pay now; standard prices (after 5 founding clients) are shown small.
+// Never show standard prices as crossed-out "was" prices: nobody has paid them yet (FTC 16 CFR 233.1).
 export const PLANS = [
   {
     id: "starter",
@@ -154,7 +157,7 @@ function renderPlans() {
   <p class="plan-for">${esc(p.for)}</p>
   <p class="price"><b>${money(p.monthly)}</b><small>/month</small></p>
   <p class="setup">+ ${money(p.setup)} one-time website build</p>
-  <p class="reg">Regular ${money(p.regMonthly)}/mo and ${money(p.regSetup)} build. Founding rate locked 12 months.</p>
+  <p class="reg">Founding rate, locked 12 months. Standard price after the 5 founding spots: ${money(p.regMonthly)}/mo and ${money(p.regSetup)} build.</p>
   <hr>
   <p class="inc">${esc(p.lead)}:</p>
   <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
@@ -163,7 +166,7 @@ function renderPlans() {
 </article>`
   ).join("\n");
   return `${how}\n<div class="plans">\n${cards}\n</div>
-<p class="price-foot"><span>3-month minimum, then month to month</span><span>You own your domain, site and customer list</span><span>One-page agreement, no hidden fees</span></p>`;
+<p class="price-foot"><span>3-month minimum, then month to month</span><span>You own your domain, site and customer list</span><span>One-page agreement, every cost in writing</span></p>`;
 }
 
 function renderFounding() {
@@ -181,7 +184,8 @@ function layout(meta, body) {
     ["/never-miss-a-lead", "Never Miss a Lead"],
     ["/reviews", "Reviews"],
     ["/#work", "Work"],
-    ["/pricing", "Pricing"]
+    ["/pricing", "Pricing"],
+    ["/about", "About"]
   ]
     .map(([h, t]) => `<a href="${h}"${h === meta.path ? ' aria-current="page"' : ""}>${t}</a>`)
     .join("\n      ");
@@ -238,6 +242,7 @@ ${body.trim()}
       <p><a href="/never-miss-a-lead">Never Miss a Lead</a></p>
       <p><a href="/reviews">Reviews &amp; Google profile</a></p>
       <p><a href="/pricing">Pricing</a></p>
+      <p><a href="/about">About</a></p>
     </div>
     <div>
       <p class="footer-h">Demo sites</p>
@@ -280,6 +285,7 @@ for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".html")).sort
     .replaceAll("{{plans}}", renderPlans())
     .replaceAll("{{founding}}", renderFounding())
     .replaceAll("{{phone}}", SITE.phone ? esc(SITE.phone.display) : "")
+    .replaceAll("{{legal}}", esc(SITE.legalName || "our parent company"))
     .replaceAll("{{tel}}", SITE.phone ? SITE.phone.e164 : "")
     .replaceAll(
       "{{phone_li}}",
