@@ -36,6 +36,17 @@ function callButton(cls, label) {
     : `<a class="${cls}" href="/#contact">${phoneIcon}<span>${esc(label ? "Book a call" : "Book a 15-min call")}</span></a>`;
 }
 
+function faqSchema(body) {
+  const strip = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const qa = [...body.matchAll(/<details[^>]*><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)];
+  if (!qa.length) return "";
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: qa.map(([, q, a]) => ({ "@type": "Question", name: strip(q), acceptedAnswer: { "@type": "Answer", text: strip(a) } }))
+  });
+}
+
 function schema() {
   const s = {
     "@context": "https://schema.org",
@@ -46,7 +57,25 @@ function schema() {
     description:
       "Websites, missed-call text-back, follow-up and Google review systems that get local service businesses more calls and booked jobs.",
     address: { "@type": "PostalAddress", addressLocality: SITE.city, addressRegion: SITE.region, addressCountry: "US" },
-    areaServed: SITE.areas.map((a) => ({ "@type": "City", name: `${a}, ${SITE.region}` }))
+    areaServed: SITE.areas.map((a) => ({ "@type": "City", name: `${a}, ${SITE.region}` })),
+    logo: `${SITE.url}/assets/favicon.png`,
+    image: `${SITE.url}/assets/og.jpg`,
+    priceRange: "$$",
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Plans",
+      itemListElement: PLANS.map((p) => ({
+        "@type": "Offer",
+        name: `${p.name} plan`,
+        description: p.for,
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: p.monthly,
+          priceCurrency: "USD",
+          unitText: "MONTH"
+        }
+      }))
+    }
   };
   if (SITE.phone) s.telephone = SITE.phone.e164;
   return JSON.stringify(s);
@@ -176,13 +205,15 @@ function layout(meta, body) {
   <link rel="apple-touch-icon" href="/assets/favicon.png">
   <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
+  <script>document.documentElement.classList.add("js")</script>
   ${meta.path === "/" ? `<script type="application/ld+json">${schema()}</script>` : ""}
+  ${faqSchema(body) ? `<script type="application/ld+json">${faqSchema(body)}</script>` : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <div class="wrap nav-row">
-    <a class="logo" href="/" aria-label="RAGX Solutions home">${logoMark}RAGX<span>Solutions</span></a>
+    <a class="logo" href="/">${logoMark}RAGX<span>Solutions</span></a>
     <nav class="nav-links" aria-label="Main">
       ${nav}
     </nav>

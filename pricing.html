@@ -18,13 +18,15 @@
   <link rel="apple-touch-icon" href="/assets/favicon.png">
   <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
+  <script>document.documentElement.classList.add("js")</script>
   
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Websites are 50% to start and 50% when the site goes live. Monthly plans are billed each month."}},{"@type":"Question","name":"Is there a contract?","acceptedAnswer":{"@type":"Answer","text":"A one-page agreement. Monthly services have a 3-month minimum, then go month to month. Cancel with 30 days' notice."}},{"@type":"Question","name":"Who owns the website?","acceptedAnswer":{"@type":"Answer","text":"You own your domain, Google profile, ad accounts and customer list. If you leave, they go with you."}},{"@type":"Question","name":"What is a founding client?","acceptedAnswer":{"@type":"Answer","text":"One of our first 5 clients. You get half off up front and 40% off monthly, locked for 12 months, in exchange for a testimonial and letting us share your results."}},{"@type":"Question","name":"Why does the website cost less on bigger plans?","acceptedAnswer":{"@type":"Answer","text":"The monthly plan covers more of the work, so we take less up front. It is the same website on every plan."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <div class="wrap nav-row">
-    <a class="logo" href="/" aria-label="RAGX Solutions home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.2 9L23 23" fill="none" stroke="#070b14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="9.5" r="2.6" fill="#ff6b5b"/></svg>RAGX<span>Solutions</span></a>
+    <a class="logo" href="/"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.2 9L23 23" fill="none" stroke="#070b14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="9.5" r="2.6" fill="#ff6b5b"/></svg>RAGX<span>Solutions</span></a>
     <nav class="nav-links" aria-label="Main">
       <a href="/websites">Websites</a>
       <a href="/never-miss-a-lead">Never Miss a Lead</a>
@@ -49,6 +51,7 @@
 
 <section class="band">
   <div class="wrap">
+    <h2 class="sr">Plans</h2>
     <div class="founding"><p><strong>Founding-client pricing:</strong> the first 5 businesses get the prices below, locked for 12 months, in exchange for a testimonial.</p><p>5 of 5 open <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p></div>
     <div class="how">
   <div><b>1</b><p><strong>One flat monthly price.</strong> Hosting, edits and support included. No surprise bills.</p></div>
@@ -102,7 +105,7 @@
 
 <section class="band stone" id="compare">
   <div class="wrap">
-    <div class="head">
+    <div class="head" data-reveal>
       <div><p class="kicker">Compare</p><h2>What's in each plan.</h2></div>
       <p class="sub">A check means it's included. Founding prices shown.</p>
     </div>
@@ -135,7 +138,7 @@
 
 <section class="band" id="single">
   <div class="wrap">
-    <div class="head">
+    <div class="head" data-reveal>
       <div><p class="kicker">Only need one thing?</p><h2>Single services.</h2></div>
       <p class="sub">Buy any piece on its own. Plans save you money once you want two or more.</p>
     </div>
@@ -172,7 +175,7 @@
 
 <section class="band">
   <div class="wrap">
-    <div class="cta-band">
+    <div class="cta-band" data-reveal>
       <h2>Not sure which plan fits? We'll tell you honestly.</h2>
       <a class="btn btn-accent btn-lg arrow" href="/#contact">Book a 15-minute call</a>
     </div>
