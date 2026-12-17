@@ -3,15 +3,18 @@
 > Template only, not legal advice. Have a Texas attorney or a small-business clinic review it before first use.
 > Fill in everything in [brackets].
 
-**Between:** [LLC legal name, exactly as on its EIN letter], doing business as RAGX Solutions ("RAGX"), McKinney, Texas, and [Client legal name] ("Client").
+**Between:** RSR Entertainment [confirm exact legal name and suffix, e.g. "LLC", against the EIN letter], doing business as RAGX Solutions ("RAGX"), McKinney, Texas, and [Client legal name] ("Client").
 **Start date:** [date]
 
 ## 1. Services
 RAGX will provide the package checked below, as described on ragxsolutions.com/pricing on the start date.
 
-- [ ] Starter: Get Found (website, Care plan, Be the Obvious Choice)
-- [ ] Growth: Never Miss a Job (Starter + Never Miss a Lead)
-- [ ] Pro: Fill the Schedule (Growth + Get More Calls + Google Local Services Ads setup)
+- [ ] Starter: custom website (up to 6 pages), hosting, security and monthly edits, automatic Google review
+      requests, Google profile setup and monthly posts
+- [ ] Growth: everything in Starter, plus missed-call text-back, instant replies to quote requests and
+      follow-up on open quotes (Never Miss a Lead)
+- [ ] Pro: everything in Growth, plus Facebook and Instagram ads management, Google Local Services Ads setup
+      and a monthly report of calls, leads and reviews
 - [ ] Single service: [name]
 
 ## 2. Price and payment
@@ -19,7 +22,7 @@ RAGX will provide the package checked below, as described on ragxsolutions.com/p
 - Monthly price: $[amount]/month, billed by card through Stripe, starting [date].
 - Founding client rate: [yes/no]. If yes, the monthly price is locked for 12 months from the start date, then
   moves to the standard price with 30 days' written notice.
-- Ad spend (Pro or Get More Calls only) is paid by Client directly to Meta and/or Google and is not part of
+- Ad spend (Pro, or the ads management single service) is paid by Client directly to Meta and/or Google and is not part of
   RAGX's fee. Minimum ad budget: $[600]/month.
 
 ## 3. Term and cancellation
@@ -55,7 +58,7 @@ claim. Neither party is liable for lost profits.
 
 ## Signatures
 
-[LLC legal name] d/b/a RAGX Solutions
+RSR Entertainment [exact legal name] d/b/a RAGX Solutions
 By: ____________________  Name: ____________________  Title: ________  Date: ________
 
 (The person signing for RAGX must be authorized by the LLC to sign contracts for it.)
