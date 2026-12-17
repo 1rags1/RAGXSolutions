@@ -3,15 +3,18 @@
 > Template only, not legal advice. Have a Texas attorney or a small-business clinic review it before first use.
 > Fill in everything in [brackets].
 
-**Between:** [LLC legal name, exactly as on its EIN letter], doing business as RAGX Solutions ("RAGX"), McKinney, Texas, and [Client legal name] ("Client").
+**Between:** RSR Entertainment [confirm exact legal name and suffix, e.g. "LLC", against the EIN letter], doing business as RAGX Solutions ("RAGX"), McKinney, Texas, and [Client legal name] ("Client").
 **Start date:** [date]
 
 ## 1. Services
 RAGX will provide the package checked below, as described on ragxsolutions.com/pricing on the start date.
 
-- [ ] Starter: Get Found (website, Care plan, Be the Obvious Choice)
-- [ ] Growth: Never Miss a Job (Starter + Never Miss a Lead)
-- [ ] Pro: Fill the Schedule (Growth + Get More Calls + Google Local Services Ads setup)
+- [ ] Starter: custom website (up to 6 pages), hosting, security and monthly edits, automatic Google review
+      requests, Google profile setup and monthly posts
+- [ ] Growth: everything in Starter, plus missed-call text-back, instant replies to quote requests and
+      follow-up on open quotes (Never Miss a Lead)
+- [ ] Pro: everything in Growth, plus Facebook and Instagram ads management, Google Local Services Ads setup
+      and a monthly report of calls, leads and reviews
 - [ ] Single service: [name]
 
 ## 2. Price and payment
@@ -19,8 +22,12 @@ RAGX will provide the package checked below, as described on ragxsolutions.com/p
 - Monthly price: $[amount]/month, billed by card through Stripe, starting [date].
 - Founding client rate: [yes/no]. If yes, the monthly price is locked for 12 months from the start date, then
   moves to the standard price with 30 days' written notice.
-- Ad spend (Pro or Get More Calls only) is paid by Client directly to Meta and/or Google and is not part of
+- Ad spend (Pro, or the ads management single service) is paid by Client directly to Meta and/or Google and is not part of
   RAGX's fee. Minimum ad budget: $[600]/month.
+
+- Texting (Growth, Pro or Never Miss a Lead): carrier registration and messaging fees are passed through at
+  cost: $[amount] one-time and about $[amount]/month (Twilio's published A2P 10DLC fees on the start date).
+- Prices do not include Texas sales tax; tax is added where a service is taxable.
 
 ## 3. Term and cancellation
 - Monthly services have a 3-month minimum, then continue month to month.
@@ -46,8 +53,11 @@ RAGX will provide the package checked below, as described on ragxsolutions.com/p
 - RAGX uses Client's customer data only to provide the services and never sells it.
 
 ## 7. Testimonial and case study (founding clients only)
-Client agrees to provide a short testimonial, to let RAGX show the website in its portfolio, and to share
+Client agrees to provide a short, honest testimonial, to let RAGX show the website in its portfolio, and to share
 before/after numbers (calls, form leads, reviews) for a case study. Client may approve the final wording.
+Wherever RAGX publishes the testimonial, it will disclose that Client received founding-client pricing
+(FTC Endorsement Guides, 16 CFR Part 255). The testimonial is not a Google review; RAGX will never ask for a
+Google review in exchange for a discount.
 
 ## 8. Limits
 RAGX's total liability under this agreement is limited to the fees Client paid in the 3 months before the
@@ -55,7 +65,7 @@ claim. Neither party is liable for lost profits.
 
 ## Signatures
 
-[LLC legal name] d/b/a RAGX Solutions
+RSR Entertainment [exact legal name] d/b/a RAGX Solutions
 By: ____________________  Name: ____________________  Title: ________  Date: ________
 
 (The person signing for RAGX must be authorized by the LLC to sign contracts for it.)

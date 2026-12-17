@@ -36,6 +36,19 @@ function callButton(cls, label) {
     : `<a class="${cls}" href="/#contact">${phoneIcon}<span>${esc(label ? "Book a call" : "Book a 15-min call")}</span></a>`;
 }
 
+function faqSchema(body) {
+  const strip = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const qa = [...body.matchAll(/<details[^>]*><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].filter(
+    ([, q]) => q.trim().endsWith("?")
+  );
+  if (!qa.length) return "";
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: qa.map(([, q, a]) => ({ "@type": "Question", name: strip(q), acceptedAnswer: { "@type": "Answer", text: strip(a) } }))
+  });
+}
+
 function schema() {
   const s = {
     "@context": "https://schema.org",
@@ -46,7 +59,25 @@ function schema() {
     description:
       "Websites, missed-call text-back, follow-up and Google review systems that get local service businesses more calls and booked jobs.",
     address: { "@type": "PostalAddress", addressLocality: SITE.city, addressRegion: SITE.region, addressCountry: "US" },
-    areaServed: SITE.areas.map((a) => ({ "@type": "City", name: `${a}, ${SITE.region}` }))
+    areaServed: SITE.areas.map((a) => ({ "@type": "City", name: `${a}, ${SITE.region}` })),
+    logo: `${SITE.url}/assets/favicon.png`,
+    image: `${SITE.url}/assets/og.jpg`,
+    priceRange: "$$",
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Plans",
+      itemListElement: PLANS.map((p) => ({
+        "@type": "Offer",
+        name: `${p.name} plan`,
+        description: p.for,
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: p.monthly,
+          priceCurrency: "USD",
+          unitText: "MONTH"
+        }
+      }))
+    }
   };
   if (SITE.phone) s.telephone = SITE.phone.e164;
   return JSON.stringify(s);
@@ -63,8 +94,101 @@ function labelTables(html) {
   });
 }
 
+// Plans: the single source of truth for package prices on every page.
+// Founding prices are what clients pay now; standard prices (after 5 founding clients) are shown small.
+// Never show standard prices as crossed-out "was" prices: nobody has paid them yet (FTC 16 CFR 233.1).
+export const PLANS = [
+  {
+    id: "starter",
+    name: "Starter",
+    for: "Look professional online and collect more 5-star reviews.",
+    monthly: 119, regMonthly: 199,
+    setup: 750, regSetup: 1500,
+    lead: "Includes",
+    items: [
+      "Custom website, up to 6 pages",
+      "Hosting, security and monthly edits",
+      "Automatic Google review requests",
+      "Google profile setup and monthly posts"
+    ]
+  },
+  {
+    id: "growth",
+    name: "Growth",
+    pop: true,
+    for: "Stop losing jobs to missed calls and slow replies.",
+    monthly: 209, regMonthly: 349,
+    setup: 500, regSetup: 1000,
+    lead: "Everything in Starter, plus",
+    items: [
+      "Missed-call text-back within seconds",
+      "Instant replies to new quote requests",
+      "Follow-up on quotes that went quiet"
+    ]
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    for: "Bring in new customers with ads, on top of Growth.",
+    monthly: 479, regMonthly: 799,
+    setup: 250, regSetup: 500,
+    lead: "Everything in Growth, plus",
+    items: [
+      "Facebook and Instagram ads run for you",
+      "Google Local Services Ads setup",
+      "Monthly report: calls, leads and reviews"
+    ],
+    note: "Ad spend is paid by you directly to Meta or Google (from $600/mo). 2 founding spots."
+  }
+];
+
+const money = (n) => "$" + n.toLocaleString("en-US");
+
+function renderPlans() {
+  const how = `<div class="how">
+  <div><b>1</b><p><strong>One flat monthly price.</strong> Hosting, edits and support included. No surprise bills.</p></div>
+  <div><b>2</b><p><strong>A one-time website build.</strong> Paid 50% to start, 50% at launch.</p></div>
+  <div><b>3</b><p><strong>Bigger plan, smaller build fee.</strong> The monthly covers more, so the build costs less up front.</p></div>
+</div>`;
+  const cards = PLANS.map(
+    (p) => `<article class="plan${p.pop ? " plan-pop" : ""}" id="plan-${p.id}">
+  ${p.pop ? '<p class="badge">Most popular</p>' : ""}
+  <h3>${p.name}</h3>
+  <p class="plan-for">${esc(p.for)}</p>
+  <p class="price"><b>${money(p.monthly)}</b><small>/month</small></p>
+  <p class="setup">+ ${money(p.setup)} one-time website build</p>
+  <p class="reg">Founding rate, locked 12 months. Standard price after the 5 founding spots: ${money(p.regMonthly)}/mo and ${money(p.regSetup)} build.</p>
+  <hr>
+  <p class="inc">${esc(p.lead)}:</p>
+  <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+  ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
+  <a class="btn ${p.pop ? "btn-accent" : "btn-line"} btn-block" href="/?plan=${p.name}#contact">Start with ${p.name}</a>
+</article>`
+  ).join("\n");
+  return `${how}\n<div class="plans">\n${cards}\n</div>
+<p class="price-foot"><span>3-month minimum, then month to month</span><span>You own your domain, site and customer list</span><span>One-page agreement, every cost in writing</span></p>`;
+}
+
+function renderFounding() {
+  const left = SITE.foundingSpotsLeft;
+  const dots = Array.from({ length: 5 }, (_, i) => `<i${i < 5 - left ? ' class="taken"' : ""}></i>`).join("");
+  return `<div class="founding"><p><strong>Founding-client pricing:</strong> the first 5 businesses get the prices below, locked for 12 months, in exchange for a testimonial.</p><p>${left} of 5 open <span class="dots" aria-hidden="true">${dots}</span></p></div>`;
+}
+
+const logoMark = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.2 9L23 23" fill="none" stroke="#070b14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="9.5" r="2.6" fill="#ff6b5b"/></svg>`;
+
 function layout(meta, body) {
   const url = SITE.url + meta.path;
+  const nav = [
+    ["/websites", "Websites"],
+    ["/never-miss-a-lead", "Never Miss a Lead"],
+    ["/reviews", "Reviews"],
+    ["/#work", "Work"],
+    ["/pricing", "Pricing"],
+    ["/about", "About"]
+  ]
+    .map(([h, t]) => `<a href="${h}"${h === meta.path ? ' aria-current="page"' : ""}>${t}</a>`)
+    .join("\n      ");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,25 +202,29 @@ function layout(meta, body) {
   <meta property="og:url" content="${url}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="${SITE.name}">
-  <meta name="theme-color" content="#14213d">
+  <meta property="og:image" content="${SITE.url}/assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#070b14">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/favicon.png">
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
+  <script>document.documentElement.classList.add("js")</script>
   ${meta.path === "/" ? `<script type="application/ld+json">${schema()}</script>` : ""}
+  ${faqSchema(body) ? `<script type="application/ld+json">${faqSchema(body)}</script>` : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <div class="wrap nav-row">
-    <a class="logo" href="/">RAGX<span> Solutions</span></a>
+    <a class="logo" href="/">${logoMark}RAGX<span>Solutions</span></a>
     <nav class="nav-links" aria-label="Main">
-      <a href="/websites">Websites</a>
-      <a href="/never-miss-a-lead">Never Miss a Lead</a>
-      <a href="/reviews">Reviews &amp; Google</a>
-      <a href="/pricing">Pricing</a>
-      <a href="/#demos">Demos</a>
+      ${nav}
     </nav>
-    ${callButton("btn btn-dark nav-call")}
+    <div class="nav-cta">
+      ${SITE.phone ? `<a class="btn btn-ghost" href="tel:${SITE.phone.e164}">${phoneIcon}<span>${esc(SITE.phone.display)}</span></a>` : ""}
+      <a class="btn btn-light" href="/#contact">Book a call</a>
+    </div>
   </div>
 </header>
 <main id="main">
@@ -105,8 +233,8 @@ ${body.trim()}
 <footer class="footer">
   <div class="wrap footer-grid">
     <div>
-      <p class="logo">RAGX<span> Solutions</span></p>
-      <p>More calls and booked jobs for local service businesses in ${esc(SITE.city)} and across DFW.</p>
+      <p class="logo">${logoMark}RAGX<span>Solutions</span></p>
+      <p>Websites and automation that turn calls into booked jobs, for service businesses in ${esc(SITE.city)} and across DFW.</p>
     </div>
     <div>
       <p class="footer-h">Services</p>
@@ -114,20 +242,29 @@ ${body.trim()}
       <p><a href="/never-miss-a-lead">Never Miss a Lead</a></p>
       <p><a href="/reviews">Reviews &amp; Google profile</a></p>
       <p><a href="/pricing">Pricing</a></p>
+      <p><a href="/about">About</a></p>
+    </div>
+    <div>
+      <p class="footer-h">Demo sites</p>
+      <p><a href="/demo/landscaping/">Landscaping</a></p>
+      <p><a href="/demo/hvac/">HVAC</a></p>
+      <p><a href="/demo/plumbing/">Plumbing</a></p>
     </div>
     <div>
       <p class="footer-h">Contact</p>
       ${SITE.phone ? `<p><a href="tel:${SITE.phone.e164}">${esc(SITE.phone.display)}</a></p>` : ""}
       <p><a href="mailto:${SITE.email}">${SITE.email}</a></p>
       <p>${esc(SITE.city)}, ${esc(SITE.region)}</p>
-      <p><a href="/privacy">Privacy &amp; SMS terms</a> · <a href="/terms">Terms &amp; refunds</a></p>
     </div>
   </div>
-  <p class="wrap copyright">© <span data-year>2026</span> RAGX Solutions${SITE.legalName ? `, a trade name of ${esc(SITE.legalName)}` : ""}</p>
+  <div class="wrap copyright">
+    <p>© <span data-year>2026</span> RAGX Solutions${SITE.legalName ? `, a trade name of ${esc(SITE.legalName)}` : ""}</p>
+    <p><a href="/privacy">Privacy &amp; SMS terms</a> · <a href="/terms">Terms &amp; refunds</a></p>
+  </div>
 </footer>
 <div class="mobile-bar">
-  ${callButton("btn btn-dark", "Call")}
-  <a class="btn btn-gold" href="/#contact">Get a free plan</a>
+  ${callButton("btn btn-ghost", "Call")}
+  <a class="btn btn-accent" href="/#contact">Book a call</a>
 </div>
 <script src="/script.js" defer></script>
 </body>
@@ -145,6 +282,15 @@ for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".html")).sort
   const body = src
     .slice(m[0].length)
     .replaceAll("{{spots}}", String(SITE.foundingSpotsLeft))
+    .replaceAll("{{plans}}", renderPlans())
+    .replaceAll("{{founding}}", renderFounding())
+    .replaceAll("{{phone}}", SITE.phone ? esc(SITE.phone.display) : "")
+    .replaceAll("{{legal}}", esc(SITE.legalName || "our parent company"))
+    .replaceAll("{{tel}}", SITE.phone ? SITE.phone.e164 : "")
+    .replaceAll(
+      "{{phone_li}}",
+      SITE.phone ? `<li><span>Call or text</span><a href="tel:${SITE.phone.e164}">${esc(SITE.phone.display)}</a></li>` : ""
+    )
     .replaceAll("{{email}}", SITE.email)
     .replaceAll("{{areas}}", SITE.areas.map(esc).join(", "));
   writeFileSync(join(root, file), layout(meta, labelTables(body)));
