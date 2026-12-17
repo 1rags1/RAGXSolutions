@@ -100,6 +100,11 @@
   to = "/.netlify/functions/contact"
   status = 200
 
+[[redirects]]
+  from = "/api/checkout"
+  to = "/.netlify/functions/checkout"
+  status = 200
+
 # Old pages from the previous site
 [[redirects]]
   from = "/website-service*"

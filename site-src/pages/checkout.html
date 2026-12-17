@@ -1,0 +1,37 @@
+<!--{"title":"Secure checkout | RAGX Solutions","description":"Pay your RAGX Solutions website deposit or launch payment securely, powered by Stripe.","path":"/checkout","noindex":true}-->
+<section class="page-hero page-hero-tight">
+  <div class="wrap">
+    <p class="kicker">Secure checkout</p>
+    <h1 id="co-title">Start your plan.</h1>
+    <p class="lead">Pay right here on this page. Card details go straight to Stripe and never touch our servers.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap checkout-grid">
+    <aside class="co-summary" aria-labelledby="co-sum-h">
+      <h2 id="co-sum-h" class="sr">Order summary</h2>
+      <label class="co-label" for="co-plan">Plan</label>
+      <select id="co-plan" class="co-select">
+        <option value="starter">Starter</option>
+        <option value="growth">Growth</option>
+        <option value="pro">Pro</option>
+        <option value="website">Website only</option>
+      </select>
+      <p class="co-label" id="co-step-l">Payment</p>
+      <div class="co-steps" role="radiogroup" aria-labelledby="co-step-l">
+        <button type="button" class="co-step" data-step="deposit" role="radio">Deposit<small>50% of the build, to start</small></button>
+        <button type="button" class="co-step" data-step="launch" role="radio">Launch<small>Other 50% + first month</small></button>
+      </div>
+      <dl class="co-lines" id="co-lines"></dl>
+      <p class="small" id="co-note"></p>
+      <p class="small">Founding-client prices. Questions before you pay? Call or text <a href="tel:{{tel}}">{{phone}}</a>.</p>
+    </aside>
+    <div class="co-pay">
+      <div id="checkout" class="co-frame" aria-live="polite"><p class="co-loading">Loading secure checkout…</p></div>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="co-data">{{checkout_plans}}</script>
+<script src="https://js.stripe.com/endive/stripe.js" defer></script>
+<script src="/assets/checkout.js" defer></script>

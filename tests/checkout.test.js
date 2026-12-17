@@ -1,0 +1,69 @@
+// Run: npm test
+const test = require('node:test');
+const assert = require('node:assert');
+const { sessionPlan, modeFromKey, formEncode, PRICES } = require('../lib/stripe-checkout');
+
+test('deposit is a one-time payment of half the build', () => {
+  const sp = sessionPlan('growth', 'deposit', 'test');
+  assert.strictEqual(sp.mode, 'payment');
+  assert.deepStrictEqual(sp.line_items, [{ price: PRICES.test.buildHalf250, quantity: 1 }]);
+});
+
+test('launch is a subscription: monthly plus the second half', () => {
+  const sp = sessionPlan('pro', 'launch', 'test');
+  assert.strictEqual(sp.mode, 'subscription');
+  assert.deepStrictEqual(sp.line_items.map((l) => l.price), [PRICES.test.proMonthly, PRICES.test.buildHalf125]);
+  const web = sessionPlan('website', 'launch', 'test');
+  assert.deepStrictEqual(web.line_items.map((l) => l.price), [PRICES.test.hostingMonthly, PRICES.test.buildHalf375]);
+});
+
+test('rejects unknown plans, steps and unset live prices', () => {
+  assert.ok(sessionPlan('toString', 'deposit', 'test').error);
+  assert.ok(sessionPlan('starter', 'refund', 'test').error);
+  assert.ok(sessionPlan('starter', 'deposit', 'live').error);
+});
+
+test('key mode detection', () => {
+  assert.strictEqual(modeFromKey('sk_test_x'), 'test');
+  assert.strictEqual(modeFromKey('rk_live_x'), 'live');
+  assert.strictEqual(modeFromKey('pk_test_x'), null);
+  assert.strictEqual(modeFromKey(undefined), null);
+});
+
+test('form encoding matches Stripe nested params', () => {
+  const s = formEncode({ line_items: [{ price: 'p1', quantity: 1 }], metadata: { plan: 'pro' } }).toString();
+  assert.strictEqual(decodeURIComponent(s), 'line_items[0][price]=p1&line_items[0][quantity]=1&metadata[plan]=pro');
+});
+
+test('function creates an embedded session and never leaks the secret key', async () => {
+  process.env.STRIPE_SECRET_KEY = 'sk_test_dummy';
+  process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test_dummy';
+  const calls = [];
+  global.fetch = async (url, opts) => {
+    calls.push({ url, opts });
+    return { ok: true, json: async () => ({ client_secret: 'cs_test_abc_secret_xyz' }) };
+  };
+  const { handler } = require('../netlify/functions/checkout');
+  const res = await handler({ httpMethod: 'POST', headers: { host: 'deploy-preview-5--tourmaline-dusk-b3c003.netlify.app' }, body: JSON.stringify({ plan: 'starter', step: 'launch' }) });
+  assert.strictEqual(res.statusCode, 200);
+  const out = JSON.parse(res.body);
+  assert.strictEqual(out.clientSecret, 'cs_test_abc_secret_xyz');
+  assert.strictEqual(out.publishableKey, 'pk_test_dummy');
+  assert.ok(!res.body.includes('sk_test'));
+  const sent = new URLSearchParams(calls[0].opts.body);
+  assert.strictEqual(sent.get('ui_mode'), 'embedded_page');
+  assert.strictEqual(sent.get('mode'), 'subscription');
+  assert.strictEqual(sent.get('return_url'), 'https://deploy-preview-5--tourmaline-dusk-b3c003.netlify.app/checkout-complete?session_id={CHECKOUT_SESSION_ID}');
+
+  const bad = await handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ plan: 'nope', step: 'deposit' }) });
+  assert.strictEqual(bad.statusCode, 400);
+  const badId = await handler({ httpMethod: 'GET', queryStringParameters: { session_id: '../x' } });
+  assert.strictEqual(badId.statusCode, 400);
+});
+
+test('function says checkout is not set up when keys are missing', async () => {
+  delete process.env.STRIPE_SECRET_KEY;
+  const { handler } = require('../netlify/functions/checkout');
+  const res = await handler({ httpMethod: 'POST', headers: {}, body: '{}' });
+  assert.strictEqual(res.statusCode, 503);
+});
