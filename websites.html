@@ -11,9 +11,12 @@
   <meta property="og:url" content="https://ragxsolutions.com/websites">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RAGX Solutions">
-  <meta name="theme-color" content="#14213d">
+  <meta property="og:image" content="https://ragxsolutions.com/assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#070b14">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/favicon.png">
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   
 </head>
@@ -21,30 +24,33 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <div class="wrap nav-row">
-    <a class="logo" href="/">RAGX<span> Solutions</span></a>
+    <a class="logo" href="/" aria-label="RAGX Solutions home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.2 9L23 23" fill="none" stroke="#070b14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="9.5" r="2.6" fill="#ff6b5b"/></svg>RAGX<span>Solutions</span></a>
     <nav class="nav-links" aria-label="Main">
-      <a href="/websites">Websites</a>
+      <a href="/websites" aria-current="page">Websites</a>
       <a href="/never-miss-a-lead">Never Miss a Lead</a>
-      <a href="/reviews">Reviews &amp; Google</a>
+      <a href="/reviews">Reviews</a>
+      <a href="/#work">Work</a>
       <a href="/pricing">Pricing</a>
-      <a href="/#demos">Demos</a>
     </nav>
-    <a class="btn btn-dark nav-call" href="tel:+14693149514"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>(469) 314-9514</span></a>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="tel:+14693149514"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>(469) 314-9514</span></a>
+      <a class="btn btn-light" href="/#contact">Book a call</a>
+    </div>
   </div>
 </header>
 <main id="main">
 <section class="page-hero">
   <div class="wrap">
     <p class="kicker">Get Found</p>
-    <h1>A website that turns visitors into calls</h1>
-    <p class="lead">Most homeowners decide in seconds. Your site should show what you do, where you work and how to reach you before they scroll.</p>
-    <div class="cta-row"><a class="btn btn-gold btn-lg" href="/#contact">Get a free growth plan</a><a class="btn btn-outline-dark btn-lg" href="/demo/landscaping/">See a demo</a></div>
+    <h1>A website that turns visitors into calls.</h1>
+    <p class="lead">Most homeowners decide in seconds, on their phone. Your site should show what you do, where you work and how to reach you before they scroll.</p>
+    <div class="cta-row"><a class="btn btn-accent btn-lg arrow" href="/#contact">Book a 15-minute call</a><a class="btn btn-ghost btn-lg" href="/#work">See demo sites</a></div>
   </div>
 </section>
-<section class="section">
-  <div class="wrap two-col">
+<section class="band">
+  <div class="wrap split">
     <div>
-      <h2>What you get</h2>
+      <h2>What you get.</h2>
       <ul class="checks">
         <li>Up to 6 pages: home, services, service areas, reviews and about, quote form, privacy and texting terms</li>
         <li>A call button on every screen and a sticky call bar on phones</li>
@@ -52,34 +58,39 @@
         <li>Your real Google reviews and your license and insurance details, front and center</li>
         <li>Set up for local search: the towns you serve, business details search engines read, and a fast load</li>
         <li>Written for your customers, not for other businesses. We write the words; you approve them</li>
+        <li>Designed for your trade. No two client sites share a look</li>
       </ul>
     </div>
-    <div class="note-card">
-      <h3>Price</h3>
-      <p class="price"><span class="was">$1,500</span> $750</p>
-      <p>Founding-client price for the first 5 businesses. Less up front in the Growth ($1,000) and Pro ($500) packages.</p>
-      <p>Hosting, security and monthly edits: <strong>$79/mo</strong> ($49 founding). Required for sites we host.</p>
+    <aside class="price-card">
+      <h3>Website</h3>
+      <p class="price"><b>$750</b><small>one-time</small></p>
+      <p class="reg">Founding price for the first 5 businesses. Regular $1,500.</p>
+      <p>Less up front in a plan: <strong>$500</strong> with Growth, <strong>$250</strong> with Pro.</p>
+      <p>Hosting, security and monthly edits: <strong>$49/mo</strong> founding ($79 regular). Included in every plan.</p>
       <p>Pay 50% to start and 50% at launch.</p>
-      <a class="btn btn-gold btn-block" href="/pricing">See all packages</a>
-    </div>
+      <a class="btn btn-light btn-block" href="/pricing">Compare plans</a>
+    </aside>
   </div>
 </section>
-<section class="section tint">
+<section class="band stone">
   <div class="wrap">
-    <h2>From call to launch</h2>
-    <ol class="steps">
+    <div class="head"><div><p class="kicker">Process</p><h2>From call to launch.</h2></div><p class="sub">About two weeks, and about an hour of your time.</p></div>
+    <ol class="steps3">
       <li><h3>15-minute call</h3><p>Your services, towns, best jobs and what makes you different.</p></li>
       <li><h3>Sample in a week</h3><p>You review a working sample and ask for changes until it feels right.</p></li>
       <li><h3>Live in about 2 weeks</h3><p>We connect your domain and Google profile and test every button on a real phone.</p></li>
     </ol>
   </div>
 </section>
+<section class="band">
+  <div class="wrap"><div class="cta-band"><h2>See what your site could look like.</h2><a class="btn btn-accent btn-lg arrow" href="/#contact">Get a free plan</a></div></div>
+</section>
 </main>
 <footer class="footer">
   <div class="wrap footer-grid">
     <div>
-      <p class="logo">RAGX<span> Solutions</span></p>
-      <p>More calls and booked jobs for local service businesses in McKinney and across DFW.</p>
+      <p class="logo"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.2 9L23 23" fill="none" stroke="#070b14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="9.5" r="2.6" fill="#ff6b5b"/></svg>RAGX<span>Solutions</span></p>
+      <p>Websites and automation that turn calls into booked jobs, for service businesses in McKinney and across DFW.</p>
     </div>
     <div>
       <p class="footer-h">Services</p>
@@ -89,18 +100,26 @@
       <p><a href="/pricing">Pricing</a></p>
     </div>
     <div>
+      <p class="footer-h">Demo sites</p>
+      <p><a href="/demo/landscaping/">Landscaping</a></p>
+      <p><a href="/demo/hvac/">HVAC</a></p>
+      <p><a href="/demo/plumbing/">Plumbing</a></p>
+    </div>
+    <div>
       <p class="footer-h">Contact</p>
       <p><a href="tel:+14693149514">(469) 314-9514</a></p>
       <p><a href="mailto:ragxsolutions@gmail.com">ragxsolutions@gmail.com</a></p>
       <p>McKinney, TX</p>
-      <p><a href="/privacy">Privacy &amp; SMS terms</a> · <a href="/terms">Terms &amp; refunds</a></p>
     </div>
   </div>
-  <p class="wrap copyright">© <span data-year>2026</span> RAGX Solutions, a trade name of RSR Entertainment</p>
+  <div class="wrap copyright">
+    <p>© <span data-year>2026</span> RAGX Solutions, a trade name of RSR Entertainment</p>
+    <p><a href="/privacy">Privacy &amp; SMS terms</a> · <a href="/terms">Terms &amp; refunds</a></p>
+  </div>
 </footer>
 <div class="mobile-bar">
-  <a class="btn btn-dark" href="tel:+14693149514"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call</span></a>
-  <a class="btn btn-gold" href="/#contact">Get a free plan</a>
+  <a class="btn btn-ghost" href="tel:+14693149514"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call</span></a>
+  <a class="btn btn-accent" href="/#contact">Book a call</a>
 </div>
 <script src="/script.js" defer></script>
 </body>
