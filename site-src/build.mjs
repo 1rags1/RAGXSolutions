@@ -16,8 +16,9 @@ export const SITE = {
   // Set the business phone before launch, e.g. { display: "(469) 555-0100", e164: "+14695550100" }.
   // While null, every call button falls back to the quote form.
   phone: { display: "(469) 314-9514", e164: "+14693149514" },
-  // Legal entity RAGX operates under (dad's LLC, as a DBA). Shown in the footer once set; A2P review checks it.
-  legalName: "RSR Entertainment",
+  // Owner of record. RAGX is a sole proprietorship (assumed name "RAGX Solutions") until it forms its own LLC.
+  // Shown in the footer, About, Terms and Privacy; Stripe and A2P review check that it matches.
+  legalName: "Raghav Prabhune",
   city: "McKinney",
   region: "TX",
   areas: ["McKinney", "Allen", "Frisco", "Prosper", "Plano", "Melissa", "Celina", "Fairview"],
@@ -270,7 +271,7 @@ ${body.trim()}
     </div>
   </div>
   <div class="wrap copyright">
-    <p>© <span data-year>2026</span> RAGX Solutions${SITE.legalName ? `, a trade name of ${esc(SITE.legalName)}` : ""}</p>
+    <p>© <span data-year>2026</span> RAGX Solutions${SITE.legalName ? ` · owned and operated by ${esc(SITE.legalName)}` : ""}</p>
     <p><a href="/privacy">Privacy &amp; SMS terms</a> · <a href="/terms">Terms &amp; refunds</a></p>
   </div>
 </footer>
@@ -298,7 +299,7 @@ for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".html")).sort
     .replaceAll("{{founding}}", renderFounding())
     .replaceAll("{{checkout_plans}}", checkoutPlans())
     .replaceAll("{{phone}}", SITE.phone ? esc(SITE.phone.display) : "")
-    .replaceAll("{{legal}}", esc(SITE.legalName || "our parent company"))
+    .replaceAll("{{legal}}", esc(SITE.legalName || "its owner"))
     .replaceAll("{{tel}}", SITE.phone ? SITE.phone.e164 : "")
     .replaceAll(
       "{{phone_li}}",
