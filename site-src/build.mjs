@@ -22,7 +22,10 @@ export const SITE = {
   city: "McKinney",
   region: "TX",
   areas: ["McKinney", "Allen", "Frisco", "Prosper", "Plano", "Melissa", "Celina", "Fairview"],
-  foundingSpotsLeft: 5
+  foundingSpotsLeft: 5,
+  // Show "Pay the deposit" links on plan cards. Keep false until Stripe is activated and live keys are in
+  // Netlify; /checkout itself still works for testing with sandbox keys.
+  checkoutLive: false
 };
 
 const esc = (s) =>
@@ -175,7 +178,7 @@ function renderPlans() {
   <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
   ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
   <a class="btn ${p.pop ? "btn-accent" : "btn-line"} btn-block" href="/?plan=${p.name}#contact">Start with ${p.name}</a>
-  <a class="plan-pay" href="/checkout?plan=${p.id}">Ready to go? Pay the ${money(p.setup / 2)} deposit</a>
+  ${SITE.checkoutLive ? `<a class="plan-pay" href="/checkout?plan=${p.id}">Ready to go? Pay the ${money(p.setup / 2)} deposit</a>` : ""}
 </article>`
   ).join("\n");
   return `${how}\n<div class="plans">\n${cards}\n</div>
@@ -298,6 +301,7 @@ for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".html")).sort
     .replaceAll("{{plans}}", renderPlans())
     .replaceAll("{{founding}}", renderFounding())
     .replaceAll("{{checkout_plans}}", checkoutPlans())
+    .replaceAll("{{website_pay}}", SITE.checkoutLive ? ' <a class="plan-pay" href="/checkout?plan=website">Pay the $375 deposit</a>' : "")
     .replaceAll("{{phone}}", SITE.phone ? esc(SITE.phone.display) : "")
     .replaceAll("{{legal}}", esc(SITE.legalName || "its owner"))
     .replaceAll("{{tel}}", SITE.phone ? SITE.phone.e164 : "")
