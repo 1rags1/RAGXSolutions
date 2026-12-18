@@ -12,7 +12,7 @@ Send this list to the client the day they sign. Everything they provide goes in 
 - [ ] Google Business Profile: add RAGX as a manager (they keep ownership)
 - [ ] Domain: who it's registered with, or permission to register one in their name
 - [ ] Growth/Pro: their cell number for forwarding, and the wording they like for the text-back
-- [ ] Growth/Pro texting: legal name, EIN and address for their A2P registration (they type it into the form)
+- [ ] Growth/Pro texting: legal name, EIN (or owner details if they are a sole proprietor) and address for their A2P registration (they type it into the form)
 - [ ] Pro: access to their Meta Business account and Google Ads/LSA (they own the accounts and pay ad spend)
 
 ## RAGX steps

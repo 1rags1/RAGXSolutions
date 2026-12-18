@@ -46,6 +46,18 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
+// Same handler as the Netlify function, for local testing.
+const checkout = require('./netlify/functions/checkout');
+app.all('/api/checkout', async (req, res) => {
+  const out = await checkout.handler({
+    httpMethod: req.method,
+    headers: { host: req.get('host') },
+    queryStringParameters: req.query,
+    body: JSON.stringify(req.body || {})
+  });
+  res.status(out.statusCode).set(out.headers).send(out.body);
+});
+
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });

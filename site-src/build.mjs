@@ -16,12 +16,16 @@ export const SITE = {
   // Set the business phone before launch, e.g. { display: "(469) 555-0100", e164: "+14695550100" }.
   // While null, every call button falls back to the quote form.
   phone: { display: "(469) 314-9514", e164: "+14693149514" },
-  // Legal entity RAGX operates under (dad's LLC, as a DBA). Shown in the footer once set; A2P review checks it.
-  legalName: "RSR Entertainment",
+  // Owner of record. RAGX is a sole proprietorship (assumed name "RAGX Solutions") until it forms its own LLC.
+  // Shown in the footer, About, Terms and Privacy; Stripe and A2P review check that it matches.
+  legalName: "Raghav Prabhune",
   city: "McKinney",
   region: "TX",
   areas: ["McKinney", "Allen", "Frisco", "Prosper", "Plano", "Melissa", "Celina", "Fairview"],
-  foundingSpotsLeft: 5
+  foundingSpotsLeft: 5,
+  // Show "Pay the deposit" links on plan cards. Keep false until Stripe is activated and live keys are in
+  // Netlify; /checkout itself still works for testing with sandbox keys.
+  checkoutLive: false
 };
 
 const esc = (s) =>
@@ -144,6 +148,17 @@ export const PLANS = [
 
 const money = (n) => "$" + n.toLocaleString("en-US");
 
+// Website on its own (pricing page "Single services"): founding build price and the required hosting.
+const WEBSITE_ONLY = { name: "Website only", monthly: 49, setup: 750 };
+
+// Prices shown next to the embedded checkout. What Stripe actually charges comes from lib/stripe-checkout.js.
+function checkoutPlans() {
+  const out = {};
+  for (const p of PLANS) out[p.id] = { name: p.name, monthly: p.monthly, setup: p.setup, monthlyLabel: `${p.name} plan` };
+  out.website = { ...WEBSITE_ONLY, monthlyLabel: "Hosting, security and edits" };
+  return JSON.stringify(out).replace(/</g, "\\u003c");
+}
+
 function renderPlans() {
   const how = `<div class="how">
   <div><b>1</b><p><strong>One flat monthly price.</strong> Hosting, edits and support included. No surprise bills.</p></div>
@@ -163,6 +178,7 @@ function renderPlans() {
   <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
   ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
   <a class="btn ${p.pop ? "btn-accent" : "btn-line"} btn-block" href="/?plan=${p.name}#contact">Start with ${p.name}</a>
+  ${SITE.checkoutLive ? `<a class="plan-pay" href="/checkout?plan=${p.id}">Ready to go? Pay the ${money(p.setup / 2)} deposit</a>` : ""}
 </article>`
   ).join("\n");
   return `${how}\n<div class="plans">\n${cards}\n</div>
@@ -196,7 +212,7 @@ function layout(meta, body) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(meta.title)}</title>
   <meta name="description" content="${esc(meta.description)}">
-  <link rel="canonical" href="${url}">
+  <link rel="canonical" href="${url}">${meta.noindex ? '\n  <meta name="robots" content="noindex">' : ""}
   <meta property="og:title" content="${esc(meta.title)}">
   <meta property="og:description" content="${esc(meta.description)}">
   <meta property="og:url" content="${url}">
@@ -258,7 +274,7 @@ ${body.trim()}
     </div>
   </div>
   <div class="wrap copyright">
-    <p>© <span data-year>2026</span> RAGX Solutions${SITE.legalName ? `, a trade name of ${esc(SITE.legalName)}` : ""}</p>
+    <p>© <span data-year>2026</span> RAGX Solutions${SITE.legalName ? ` · owned and operated by ${esc(SITE.legalName)}` : ""}</p>
     <p><a href="/privacy">Privacy &amp; SMS terms</a> · <a href="/terms">Terms &amp; refunds</a></p>
   </div>
 </footer>
@@ -284,8 +300,10 @@ for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".html")).sort
     .replaceAll("{{spots}}", String(SITE.foundingSpotsLeft))
     .replaceAll("{{plans}}", renderPlans())
     .replaceAll("{{founding}}", renderFounding())
+    .replaceAll("{{checkout_plans}}", checkoutPlans())
+    .replaceAll("{{website_pay}}", SITE.checkoutLive ? ' <a class="plan-pay" href="/checkout?plan=website">Pay the $375 deposit</a>' : "")
     .replaceAll("{{phone}}", SITE.phone ? esc(SITE.phone.display) : "")
-    .replaceAll("{{legal}}", esc(SITE.legalName || "our parent company"))
+    .replaceAll("{{legal}}", esc(SITE.legalName || "its owner"))
     .replaceAll("{{tel}}", SITE.phone ? SITE.phone.e164 : "")
     .replaceAll(
       "{{phone_li}}",

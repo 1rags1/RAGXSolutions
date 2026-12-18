@@ -1,4 +1,8 @@
-# LLC plug-in kit: everything ready before the EIN letter arrives
+# LLC plug-in kit (on hold)
+
+> **Dec 18, 2026: plan changed.** RAGX launches as Raghav's sole proprietorship (see `docs/sole-proprietor-launch.md`)
+> and will not run under RSR Entertainment. This kit stays for reference when RAGX forms its own LLC after the
+> first clients. At that point the steps are the same, with the new LLC's name and EIN instead of RSR Entertainment's.
 
 RAGX Solutions operates as a trade name (DBA) of **RSR Entertainment** (Raghav's dad's LLC) until RAGX is
 profitable. This page lists what is already done, what can keep moving without the paperwork, and the exact
