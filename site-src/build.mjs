@@ -25,7 +25,7 @@ export const SITE = {
   foundingSpotsLeft: 5,
   // Show "Pay the deposit" links on plan cards. Keep false until Stripe is activated and live keys are in
   // Netlify; /checkout itself still works for testing with sandbox keys.
-  checkoutLive: false
+  checkoutLive: true
 };
 
 const esc = (s) =>
