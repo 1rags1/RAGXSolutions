@@ -17,10 +17,17 @@ test('launch is a subscription: monthly plus the second half', () => {
   assert.deepStrictEqual(web.line_items.map((l) => l.price), [PRICES.test.hostingMonthly, PRICES.test.buildHalf375]);
 });
 
-test('rejects unknown plans, steps and unset live prices', () => {
+test('rejects unknown plans, steps and modes', () => {
   assert.ok(sessionPlan('toString', 'deposit', 'test').error);
   assert.ok(sessionPlan('starter', 'refund', 'test').error);
-  assert.ok(sessionPlan('starter', 'deposit', 'live').error);
+  assert.ok(sessionPlan('starter', 'deposit', null).error);
+});
+
+test('live prices cover the same keys as test and are live-account IDs', () => {
+  assert.deepStrictEqual(Object.keys(PRICES.live).sort(), Object.keys(PRICES.test).sort());
+  for (const id of Object.values(PRICES.live)) assert.match(id, /^price_\w+JU0kpf5HRt\w+$/);
+  const sp = sessionPlan('starter', 'deposit', 'live');
+  assert.deepStrictEqual(sp.line_items, [{ price: PRICES.live.buildHalf375, quantity: 1 }]);
 });
 
 test('key mode detection', () => {
