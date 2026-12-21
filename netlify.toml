@@ -95,15 +95,25 @@
   status = 404
   force = true
 
+# Rate limits (Free plan allows 2 code-based rules). A bot hammering these gets HTTP 429 from
+# Netlify's edge instead of running the function, so spam can't burn function credits or flood the inbox.
 [[redirects]]
   from = "/api/contact"
   to = "/.netlify/functions/contact"
   status = 200
+  [redirects.rate_limit]
+    window_limit = 5
+    window_size = 60
+    aggregate_by = ["ip", "domain"]
 
 [[redirects]]
   from = "/api/checkout"
   to = "/.netlify/functions/checkout"
   status = 200
+  [redirects.rate_limit]
+    window_limit = 20
+    window_size = 60
+    aggregate_by = ["ip", "domain"]
 
 # Old pages from the previous site
 [[redirects]]

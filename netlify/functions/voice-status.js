@@ -2,7 +2,7 @@
 // 1. caller can leave a voicemail,
 // 2. owner gets an email (and a text once texting is on),
 // 3. caller gets one text-back, only when SMS_ENABLED=true (after A2P approval) and not texted in 12 hours.
-const { env, enabled, parseForm, validRequest, twiml, forbidden, sendSms, textedRecently, emailOwner, prettyPhone } = require('../../lib/twilio');
+const { env, enabled, parseForm, validRequest, twiml, forbidden, sendSms, textedRecently, withOptOut, emailOwner, prettyPhone } = require('../../lib/twilio');
 
 const MISSED = new Set(['no-answer', 'busy', 'failed', 'canceled']);
 const TEXTBACK_DEFAULT =
@@ -16,7 +16,7 @@ async function handleMissed(caller) {
   if (enabled('SMS_ENABLED') && /^\+1\d{10}$/.test(caller || '')) {
     try {
       if (!(await textedRecently(caller))) {
-        await sendSms(caller, env('TEXTBACK_MESSAGE', TEXTBACK_DEFAULT));
+        await sendSms(caller, withOptOut(env('TEXTBACK_MESSAGE', TEXTBACK_DEFAULT)));
         texted = true;
       }
     } catch (e) {

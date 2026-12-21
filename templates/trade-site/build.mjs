@@ -52,6 +52,7 @@ function head(d, { title, description, path }) {
   ${path === "index" ? `<script type="application/ld+json">${JSON.stringify(schema(d))}</script>` : ""}
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 ${d.demo ? `<div class="demo-bar">Demo site built by <a href="/">RAGX Solutions</a>. ${esc(b.name)} is a fictional business; reviews, ratings and numbers are samples.</div>` : ""}`;
 }
 
@@ -125,7 +126,7 @@ function indexPage(d) {
   const h = d.hero;
   return `${head(d, { title: d.seo.title, description: d.seo.description, path: "index" })}
 ${nav(d)}
-<main>
+<main id="main" tabindex="-1">
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
@@ -221,7 +222,7 @@ function privacyPage(d) {
   const b = d.business;
   return `${head(d, { title: `Privacy Policy & SMS Terms | ${b.name}`, description: `How ${b.name} uses your information and text messages.`, path: "privacy" })}
 ${nav(d)}
-<main class="section">
+<main id="main" tabindex="-1" class="section">
   <div class="wrap prose">
     <h1>Privacy policy &amp; SMS terms</h1>
     <p class="small">Last updated: <span data-today></span></p>

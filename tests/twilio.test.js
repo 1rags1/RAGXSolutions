@@ -89,11 +89,59 @@ test('no second text-back within 12 hours', async () => {
 test('owner reply with a number sends from the business line', async () => {
   process.env.SMS_ENABLED = 'true';
   calls.length = 0;
-  global.fetch = async (url, opts = {}) => { calls.push({ url, opts }); return { ok: true, json: async () => ({}) }; };
+  // The customer texted the line before, so a reply is allowed.
+  global.fetch = async (url, opts = {}) => { calls.push({ url, opts }); return { ok: true, json: async () => ({ messages: [{ sid: 'SM1' }] }) }; };
   const sms = require('../netlify/functions/sms');
   const res = await sms.handler(signedEvent('sms', { From: '+14695559999', Body: '+12145550123 Can do Thursday at 10' }));
-  const post = new URLSearchParams(calls[0].opts.body);
+  const post = new URLSearchParams(calls.find((c) => c.opts.method === 'POST').opts.body);
   assert.strictEqual(post.get('To'), '+12145550123');
   assert.strictEqual(post.get('From'), '+14695550100');
   assert.match(res.body, /Sent to \(214\) 555-0123/);
+});
+
+test('owner text to a number that never contacted the line is held back (TCPA)', async () => {
+  process.env.SMS_ENABLED = 'true';
+  calls.length = 0;
+  global.fetch = async (url, opts = {}) => { calls.push({ url, opts }); return { ok: true, json: async () => ({ messages: [], calls: [] }) }; };
+  const sms = require('../netlify/functions/sms');
+  const res = await sms.handler(signedEvent('sms', { From: '+14695559999', Body: '+12145550199 Spring special 20% off' }));
+  assert.strictEqual(calls.filter((c) => c.opts.method === 'POST').length, 0);
+  assert.match(res.body, /written consent/);
+});
+
+test('owner can confirm consent with C prefix', async () => {
+  process.env.SMS_ENABLED = 'true';
+  calls.length = 0;
+  global.fetch = async (url, opts = {}) => { calls.push({ url, opts }); return { ok: true, json: async () => ({}) }; };
+  const sms = require('../netlify/functions/sms');
+  const res = await sms.handler(signedEvent('sms', { From: '+14695559999', Body: 'C +12145550199 Thanks for the form, can I call you?' }));
+  const posts = calls.filter((c) => c.opts.method === 'POST');
+  assert.strictEqual(posts.length, 1);
+  assert.strictEqual(new URLSearchParams(posts[0].opts.body).get('To'), '+12145550199');
+  assert.match(res.body, /Sent to/);
+});
+
+test('edited text-back message still carries the opt-out line', async () => {
+  process.env.SMS_ENABLED = 'true';
+  process.env.TEXTBACK_MESSAGE = 'Sorry we missed you!';
+  calls.length = 0;
+  global.fetch = async (url, opts = {}) => { calls.push({ url, opts }); return { ok: true, json: async () => ({ messages: [] }) }; };
+  const vs = require('../netlify/functions/voice-status');
+  await vs.handler(signedEvent('voice-status', { From: '+12145550123', DialCallStatus: 'no-answer' }));
+  const body = calls.map((c) => c.opts.method === 'POST' && new URLSearchParams(c.opts.body)).find((p) => p && p.get('To') === '+12145550123').get('Body');
+  assert.strictEqual(body, 'Sorry we missed you! Reply STOP to opt out.');
+  delete process.env.TEXTBACK_MESSAGE;
+});
+
+test('loop guard: business line never forwards to or texts itself', async () => {
+  process.env.SMS_ENABLED = 'true';
+  calls.length = 0;
+  global.fetch = async (url, opts = {}) => { calls.push({ url, opts }); return { ok: true, json: async () => ({}) }; };
+  const voice = require('../netlify/functions/voice');
+  const sms = require('../netlify/functions/sms');
+  const r1 = await voice.handler(signedEvent('voice', { From: '+14695550100', To: '+14695550100' }));
+  assert.match(r1.body, /<Hangup\/>/);
+  await sms.handler(signedEvent('sms', { From: '+14695550100', Body: 'hi' }));
+  assert.strictEqual(calls.length, 0);
+  await assert.rejects(tw.sendSms('+14695550100', 'x'));
 });

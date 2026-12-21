@@ -1,12 +1,14 @@
 // Twilio "A call comes in" webhook for the business number.
 // Rings the owner's cell; if nobody answers, Twilio calls voice-status.
-const { env, parseForm, validRequest, twiml, xmlEsc, forbidden } = require('../../lib/twilio');
+const { env, parseForm, validRequest, twiml, xmlEsc, forbidden, isLoop } = require('../../lib/twilio');
 
 exports.handler = async (event) => {
   const p = parseForm(event);
   if (!validRequest(event, p)) return forbidden();
 
   const forwardTo = env('FORWARD_TO');
+  // Dialing the business line from itself would re-run this function for every leg, a billed loop.
+  if (isLoop(p.From) || isLoop(forwardTo)) return twiml('<Hangup/>');
   if (!forwardTo) {
     return twiml('<Say>Sorry, we cannot take your call right now. Please text this number or visit ragx solutions dot com.</Say>');
   }
