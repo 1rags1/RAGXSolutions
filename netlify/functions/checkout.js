@@ -110,6 +110,8 @@ exports.handler = async (event) => {
   };
   // Who paid and how to reach them, plus the terms next to the Pay button.
   const extras = {
+    payment_method_types: ['card'], // includes Apple Pay and Google Pay; hides crypto, Klarna and slow bank debits
+    adaptive_pricing: { enabled: false }, // always show US dollars
     phone_number_collection: { enabled: true },
     custom_fields: [{ key: 'business', label: { type: 'custom', custom: 'Business name' }, type: 'text' }],
     custom_text: { submit: { message: submitText(step) } }

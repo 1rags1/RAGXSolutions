@@ -89,6 +89,8 @@ test('checkout asks for phone and business name and links the terms', async () =
   await handler(post('growth', 'deposit'));
   const sent = new URLSearchParams(calls[0].opts.body);
   assert.strictEqual(sent.get('phone_number_collection[enabled]'), 'true');
+  assert.strictEqual(sent.get('payment_method_types[0]'), 'card');
+  assert.strictEqual(sent.get('adaptive_pricing[enabled]'), 'false');
   assert.strictEqual(sent.get('custom_fields[0][key]'), 'business');
   assert.match(sent.get('custom_text[submit][message]'), /ragxsolutions\.com\/terms/);
   assert.strictEqual(sent.get('payment_intent_data[metadata][plan]'), 'growth');
