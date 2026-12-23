@@ -28,7 +28,7 @@ export const SITE = {
   checkoutLive: true,
   // Plans a visitor can start and pay for without talking to us first. Remove an id to send that plan's
   // button to the call form instead; its /checkout?plan=<id> link still works for clients you send it to.
-  payOnline: ["starter", "growth", "pro", "website"]
+  payOnline: ["website"]
 };
 
 const canPay = (id) => SITE.checkoutLive && SITE.payOnline.includes(id);

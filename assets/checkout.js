@@ -39,8 +39,10 @@
   if (!box) return;
   var data = JSON.parse(document.getElementById("co-data").textContent);
   var params = new URLSearchParams(location.search);
+  var listed = Object.keys(data).filter(function (k) { return data[k].listed; });
   var has = function (k) { return Object.prototype.hasOwnProperty.call(data, k); };
   var plan = has(params.get("plan")) ? params.get("plan") : null;
+  if (!plan && listed.length === 1) plan = listed[0]; // nothing to choose, so go straight to the card form
   // The launch payment (second half + first month) only opens from a link we send, never from the picker.
   var step = plan && params.get("step") === "launch" ? "launch" : "deposit";
   var radios = Array.prototype.slice.call(document.querySelectorAll('input[name="plan"]'));
@@ -64,6 +66,7 @@
       $("co-note").textContent = "Monthly billing renews automatically. 3-month minimum, then cancel any time with 30 days' notice.";
     } else {
       $("co-title").textContent = "Start " + name + ".";
+      $("co-texting").hidden = plan !== "growth" && plan !== "pro";
       rows = [["Website build, first 50%", money(half)], ["Due today", money(half)], ["At launch: other 50% + first month", money(half + p.monthly)], ["Then monthly", money(p.monthly) + "/mo"]];
       $("co-note").textContent = "Today you only pay the deposit. Nothing else is charged until your site is ready to launch.";
     }
