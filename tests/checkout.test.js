@@ -1,7 +1,26 @@
 // Run: npm test
 const test = require('node:test');
 const assert = require('node:assert');
-const { sessionPlan, modeFromKey, formEncode, PRICES } = require('../lib/stripe-checkout');
+const { settings, sessionPlan, modeFromKey, formEncode, PRICES } = require('../lib/stripe-checkout');
+
+const pausedOnSite = settings.paused;
+settings.paused = false; // the tests below cover the payment flow itself
+
+test('while paused, no payment can start and no page links to checkout', async () => {
+  settings.paused = true;
+  try {
+    const { calls, handler } = withStripe(() => ({ ok: true, json: async () => ({ client_secret: 'x' }) }));
+    const res = await handler(post('website', 'deposit'));
+    assert.strictEqual(res.statusCode, 503);
+    assert.strictEqual(calls.length, 0);
+  } finally {
+    settings.paused = false;
+  }
+  const fs = require('fs');
+  const root = require('path').join(__dirname, '..');
+  const linked = fs.readdirSync(root).filter((f) => f.endsWith('.html') && /href="\/checkout/.test(fs.readFileSync(`${root}/${f}`, 'utf8')));
+  assert.strictEqual(linked.length > 0, !pausedOnSite, linked.join());
+});
 
 test('deposit is a one-time payment of half the build', () => {
   const sp = sessionPlan('growth', 'deposit', 'test');

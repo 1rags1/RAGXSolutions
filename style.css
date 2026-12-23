@@ -336,7 +336,7 @@ tbody tr:last-child td{border-bottom:0}
 .copyright{border-top:1px solid var(--line-d);margin-top:48px;padding-top:24px;font-size:.85rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 .mobile-bar{display:none}
 
-@media (max-width:1420px){.nav-phone{display:none}}
+@media (max-width:1420px){.nav-cta:has(.nav-call) .nav-phone{display:none}}
 @media (max-width:1140px){.nav-row{gap:18px}.nav-links{gap:18px}.nav-call{display:none}}
 @media (max-width:980px){
   .nav-call{display:inline-flex}

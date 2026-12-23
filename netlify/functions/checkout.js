@@ -2,7 +2,7 @@
 // POST {plan, step}  -> creates a Checkout Session (ui_mode embedded_page), returns {clientSecret, publishableKey}
 // GET  ?session_id=  -> returns {status, paid, email, plan, step} for the thank-you page
 // Env (Netlify, never in the repo): STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, nothing else.
-const { modeFromKey, sessionPlan, formEncode } = require('../../lib/stripe-checkout');
+const { settings, modeFromKey, sessionPlan, formEncode } = require('../../lib/stripe-checkout');
 
 const json = (statusCode, body) => ({
   statusCode,
@@ -96,6 +96,7 @@ exports.handler = async (event) => {
   }
 
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+  if (settings.paused) return json(503, { error: 'Online payment is not open yet. Please book a call.' });
 
   let body;
   try {
