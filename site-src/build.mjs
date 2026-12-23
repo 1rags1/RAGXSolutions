@@ -25,8 +25,13 @@ export const SITE = {
   foundingSpotsLeft: 5,
   // Show "Pay the deposit" links on plan cards. Keep false until Stripe is activated and live keys are in
   // Netlify; /checkout itself still works for testing with sandbox keys.
-  checkoutLive: true
+  checkoutLive: true,
+  // Plans a visitor can start and pay for without talking to us first. Remove an id to send that plan's
+  // button to the call form instead; its /checkout?plan=<id> link still works for clients you send it to.
+  payOnline: ["starter", "growth", "pro", "website"]
 };
+
+const canPay = (id) => SITE.checkoutLive && SITE.payOnline.includes(id);
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -154,15 +159,30 @@ const WEBSITE_ONLY = { name: "Website only", monthly: 49, setup: 750 };
 // Prices shown next to the embedded checkout. What Stripe actually charges comes from lib/stripe-checkout.js.
 function checkoutPlans() {
   const out = {};
-  for (const p of PLANS) out[p.id] = { name: p.name, monthly: p.monthly, setup: p.setup, monthlyLabel: `${p.name} plan` };
-  out.website = { ...WEBSITE_ONLY, monthlyLabel: "Hosting, security and edits" };
+  for (const p of PLANS) out[p.id] = { name: p.name, monthly: p.monthly, setup: p.setup, monthlyLabel: `${p.name} plan`, listed: canPay(p.id) };
+  out.website = { ...WEBSITE_ONLY, monthlyLabel: "Hosting, security and edits", listed: canPay("website") };
   return JSON.stringify(out).replace(/</g, "\\u003c");
+}
+
+// Plan picker on /checkout: one radio row per plan, website-only first because it is the simplest thing to buy.
+function renderPicker() {
+  const rows = [
+    { id: "website", name: WEBSITE_ONLY.name, setup: WEBSITE_ONLY.setup, monthly: WEBSITE_ONLY.monthly, what: "Custom website plus hosting and edits" },
+    ...PLANS.map((p) => ({ ...p, what: { starter: "Website, Google reviews and profile", growth: "Starter plus missed-call text-back", pro: "Growth plus ads run for you" }[p.id] }))
+  ];
+  return rows
+    .map(
+      (r) => `<label class="co-opt"${canPay(r.id) ? "" : " hidden"}><input type="radio" name="plan" value="${r.id}">
+        <span class="co-opt-t"><b>${esc(r.name)}</b><small>${esc(r.what)}</small></span>
+        <span class="co-opt-p"><b>${money(r.setup / 2)} today</b><small>${money(r.monthly)}/mo after launch</small></span></label>`
+    )
+    .join("\n      ");
 }
 
 function renderPlans() {
   const how = `<div class="how">
   <div><b>1</b><p><strong>One flat monthly price.</strong> Hosting, edits and support included. No surprise bills.</p></div>
-  <div><b>2</b><p><strong>A one-time website build.</strong> Paid 50% to start, 50% at launch.</p></div>
+  <div><b>2</b><p><strong>A one-time website build.</strong> Pay 50% online to start, 50% at launch.</p></div>
   <div><b>3</b><p><strong>Bigger plan, smaller build fee.</strong> The monthly covers more, so the build costs less up front.</p></div>
 </div>`;
   const cards = PLANS.map(
@@ -177,8 +197,12 @@ function renderPlans() {
   <p class="inc">${esc(p.lead)}:</p>
   <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
   ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
-  <a class="btn ${p.pop ? "btn-accent" : "btn-line"} btn-block" href="/?plan=${p.name}#contact">Start with ${p.name}</a>
-  ${SITE.checkoutLive ? `<a class="plan-pay" href="/checkout?plan=${p.id}">Ready to go? Pay the ${money(p.setup / 2)} deposit</a>` : ""}
+  ${
+    canPay(p.id)
+      ? `<a class="btn ${p.pop ? "btn-accent" : "btn-ink"} btn-block" href="/checkout?plan=${p.id}">Start for ${money(p.setup / 2)}</a>
+  <p class="plan-then">Half the build today, half at launch. Monthly starts at launch. <a href="/?plan=${p.name}#contact">Questions? Book a call</a></p>`
+      : `<a class="btn ${p.pop ? "btn-accent" : "btn-line"} btn-block" href="/?plan=${p.name}#contact">Start with ${p.name}</a>`
+  }
 </article>`
   ).join("\n");
   return `${how}\n<div class="plans">\n${cards}\n</div>
@@ -238,8 +262,9 @@ function layout(meta, body) {
       ${nav}
     </nav>
     <div class="nav-cta">
-      ${SITE.phone ? `<a class="btn btn-ghost" href="tel:${SITE.phone.e164}">${phoneIcon}<span>${esc(SITE.phone.display)}</span></a>` : ""}
-      <a class="btn btn-light" href="/#contact">Book a call</a>
+      ${SITE.phone ? `<a class="btn btn-ghost nav-phone" href="tel:${SITE.phone.e164}">${phoneIcon}<span>${esc(SITE.phone.display)}</span></a>` : ""}
+      <a class="btn ${SITE.checkoutLive ? "btn-ghost nav-call" : "btn-light"}" href="/#contact">Book a call</a>
+      ${SITE.checkoutLive ? '<a class="btn btn-accent" href="/checkout">Get started</a>' : ""}
     </div>
   </div>
 </header>
@@ -258,6 +283,7 @@ ${body.trim()}
       <p><a href="/never-miss-a-lead">Never Miss a Lead</a></p>
       <p><a href="/reviews">Reviews &amp; Google profile</a></p>
       <p><a href="/pricing">Pricing</a></p>
+      ${SITE.checkoutLive ? '<p><a href="/checkout">Get started &amp; pay online</a></p>' : ""}
       <p><a href="/about">About</a></p>
     </div>
     <div>
@@ -301,7 +327,9 @@ for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".html")).sort
     .replaceAll("{{plans}}", renderPlans())
     .replaceAll("{{founding}}", renderFounding())
     .replaceAll("{{checkout_plans}}", checkoutPlans())
-    .replaceAll("{{website_pay}}", SITE.checkoutLive ? ' <a class="plan-pay" href="/checkout?plan=website">Pay the $375 deposit</a>' : "")
+    .replaceAll("{{checkout_picker}}", renderPicker())
+    .replaceAll("{{website_pay}}", canPay("website") ? ` <a class="pay-chip" href="/checkout?plan=website">Start for ${money(WEBSITE_ONLY.setup / 2)}</a>` : "")
+    .replaceAll("{{website_btn}}", canPay("website") ? `<a class="btn btn-accent btn-block" href="/checkout?plan=website">Start my website for ${money(WEBSITE_ONLY.setup / 2)}</a>` : "")
     .replaceAll("{{phone}}", SITE.phone ? esc(SITE.phone.display) : "")
     .replaceAll("{{legal}}", esc(SITE.legalName || "its owner"))
     .replaceAll("{{tel}}", SITE.phone ? SITE.phone.e164 : "")

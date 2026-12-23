@@ -1,34 +1,37 @@
-<!--{"title":"Secure checkout | RAGX Solutions","description":"Pay your RAGX Solutions website deposit or launch payment securely, powered by Stripe.","path":"/checkout","noindex":true}-->
-<section class="page-hero page-hero-tight">
+<!--{"title":"Get started and pay online | RAGX Solutions","description":"Pick a RAGX Solutions plan and pay the website deposit by card. Secure checkout by Stripe.","path":"/checkout","noindex":true}-->
+<section class="page-hero co-top">
   <div class="wrap">
-    <p class="kicker">Secure checkout</p>
-    <h1 id="co-title">Start your plan.</h1>
-    <p class="lead">Pay right here on this page. Card details go straight to Stripe and never touch our servers.</p>
+    <h1 id="co-title">Get started.</h1>
+    <p class="lead" id="co-lead">Pick a plan and pay half the website build by card. It takes about 2 minutes.</p>
   </div>
 </section>
 
-<section class="band">
+<section class="band co-band">
   <div class="wrap checkout-grid">
-    <aside class="co-summary" aria-labelledby="co-sum-h">
-      <h2 id="co-sum-h" class="sr">Order summary</h2>
-      <label class="co-label" for="co-plan">Plan</label>
-      <select id="co-plan" class="co-select">
-        <option value="starter">Starter</option>
-        <option value="growth">Growth</option>
-        <option value="pro">Pro</option>
-        <option value="website">Website only</option>
-      </select>
-      <p class="co-label" id="co-step-l">Payment</p>
-      <div class="co-steps" role="radiogroup" aria-labelledby="co-step-l">
-        <button type="button" class="co-step" data-step="deposit" role="radio">Deposit<small>50% of the build, to start</small></button>
-        <button type="button" class="co-step" data-step="launch" role="radio">Launch<small>Other 50% + first month</small></button>
+    <div class="co-side">
+      <div class="co-summary">
+        <fieldset class="co-opts" id="co-opts">
+          <legend>1. Pick your plan</legend>
+      {{checkout_picker}}
+        </fieldset>
+        <dl class="co-lines" id="co-lines" aria-live="polite" hidden></dl>
+        <p class="small" id="co-note"></p>
+        <p class="small" id="co-help" style="margin:0">Not sure which one? <a href="/pricing#compare">Compare plans</a>, or call or text <a href="tel:{{tel}}">{{phone}}</a>.</p>
       </div>
-      <dl class="co-lines" id="co-lines"></dl>
-      <p class="small" id="co-note"></p>
-      <p class="small">Founding-client prices. Questions before you pay? Call or text <a href="tel:{{tel}}">{{phone}}</a>.</p>
-    </aside>
-    <div class="co-pay">
-      <div id="checkout" class="co-frame" aria-live="polite"><p class="co-loading">Loading secure checkout…</p></div>
+      <div class="co-next" id="co-next">
+        <h2>What happens after you pay</h2>
+        <ol>
+          <li><strong>We contact you within one business day</strong> to go over your business and send the one-page agreement.</li>
+          <li><strong>You see a working sample in about a week</strong> and ask for changes.</li>
+          <li><strong>Your site goes live in about 2 weeks.</strong> That's when the other half and your first month are due. On Growth and Pro, texting turns on once phone carriers approve your number, usually 1 to 3 weeks.</li>
+        </ol>
+        <p class="small" style="margin:12px 0 0">Changed your mind? If design work hasn't started, your deposit is <a href="/terms">refunded in full</a>. Already a client with a launch payment due? Use the link we sent you.</p>
+      </div>
+    </div>
+    <div class="co-pay" id="co-pay">
+      <h2 id="co-pay-h">2. Pay securely</h2>
+      <div id="checkout" class="co-frame"><p class="co-loading">Pick a plan and the card form shows up here.</p></div>
+      <p class="small" style="margin-top:14px">Payments are handled by Stripe. We never see your card number.</p>
     </div>
   </div>
 </section>

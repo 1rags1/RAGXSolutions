@@ -1,6 +1,6 @@
 // Embedded Stripe Checkout for RAGX plans.
 // POST {plan, step}  -> creates a Checkout Session (ui_mode embedded_page), returns {clientSecret, publishableKey}
-// GET  ?session_id=  -> returns {status, email} for the thank-you page
+// GET  ?session_id=  -> returns {status, paid, email, plan, step} for the thank-you page
 // Env (Netlify, never in the repo): STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, nothing else.
 const { modeFromKey, sessionPlan, formEncode } = require('../../lib/stripe-checkout');
 
@@ -39,16 +39,50 @@ function baseUrl(event) {
   return 'https://ragxsolutions.com';
 }
 
+const submitText = (step) => {
+  const terms = '[terms and refund policy](https://ragxsolutions.com/terms)';
+  return step === 'deposit'
+    ? `This deposit is refunded in full if design work has not started. By paying you agree to our ${terms}.`
+    : `Monthly plans have a 3-month minimum, then cancel any time with 30 days' notice. By paying you agree to our ${terms}.`;
+};
+
+// A rejected optional field must never stop someone from paying, so on a bad-request error retry without the extras.
+async function createSession(params, extras) {
+  const create = async (p) => {
+    try {
+      return await stripe('checkout/sessions', { method: 'POST', params: p });
+    } catch (e) {
+      // Accounts pinned to an older API version call embedded mode 'embedded'.
+      if (!/ui_mode/.test(e.message)) throw e;
+      return stripe('checkout/sessions', { method: 'POST', params: { ...p, ui_mode: 'embedded' } });
+    }
+  };
+  try {
+    return await create({ ...params, ...extras });
+  } catch (e) {
+    if (e.status !== 400) throw e;
+    console.error('Checkout extras rejected, retrying without them:', e.message);
+    return create(params);
+  }
+}
+
 exports.handler = async (event) => {
   const keyMode = modeFromKey(process.env.STRIPE_SECRET_KEY);
-  if (!keyMode || !process.env.STRIPE_PUBLISHABLE_KEY) return json(503, { error: 'Online payment is not set up yet. Please call or text us.' });
+  if (!keyMode || !process.env.STRIPE_PUBLISHABLE_KEY) return json(503, { error: 'Online payment is not available right now.' });
 
   if (event.httpMethod === 'GET') {
     const id = (event.queryStringParameters || {}).session_id || '';
     if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return json(400, { error: 'Invalid session.' });
     try {
       const s = await stripe(`checkout/sessions/${id}`);
-      return json(200, { status: s.status, email: (s.customer_details && s.customer_details.email) || null });
+      const md = s.metadata || {};
+      return json(200, {
+        status: s.status,
+        paid: s.payment_status !== 'unpaid', // bank debits complete checkout before the money clears
+        email: (s.customer_details && s.customer_details.email) || null,
+        plan: md.plan || null,
+        step: md.step || null
+      });
     } catch (e) {
       return json(404, { error: 'Session not found.' });
     }
@@ -74,21 +108,23 @@ exports.handler = async (event) => {
     billing_address_collection: 'auto',
     metadata: { plan, step }
   };
-  if (sp.mode === 'payment') params.customer_creation = 'always';
+  // Who paid and how to reach them, plus the terms next to the Pay button.
+  const extras = {
+    phone_number_collection: { enabled: true },
+    custom_fields: [{ key: 'business', label: { type: 'custom', custom: 'Business name' }, type: 'text' }],
+    custom_text: { submit: { message: submitText(step) } }
+  };
+  if (sp.mode === 'payment') {
+    params.customer_creation = 'always';
+    params.payment_intent_data = { description: `${sp.name}: website deposit (first 50%)`, metadata: { plan, step } };
+  }
   if (sp.mode === 'subscription') params.subscription_data = { metadata: { plan } };
 
   try {
-    let s;
-    try {
-      s = await stripe('checkout/sessions', { method: 'POST', params });
-    } catch (e) {
-      // Accounts pinned to an older API version call embedded mode 'embedded'.
-      if (!/ui_mode/.test(e.message)) throw e;
-      s = await stripe('checkout/sessions', { method: 'POST', params: { ...params, ui_mode: 'embedded' } });
-    }
+    const s = await createSession(params, extras);
     return json(200, { clientSecret: s.client_secret, publishableKey: process.env.STRIPE_PUBLISHABLE_KEY });
   } catch (e) {
     console.error('Checkout session failed:', e.message);
-    return json(502, { error: 'Could not start checkout. Please try again or call us.' });
+    return json(502, { error: 'Could not start checkout.' });
   }
 };

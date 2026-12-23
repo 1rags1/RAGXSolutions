@@ -74,3 +74,52 @@ test('function says checkout is not set up when keys are missing', async () => {
   const res = await handler({ httpMethod: 'POST', headers: {}, body: '{}' });
   assert.strictEqual(res.statusCode, 503);
 });
+
+const withStripe = (reply) => {
+  process.env.STRIPE_SECRET_KEY = 'sk_test_dummy';
+  process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test_dummy';
+  const calls = [];
+  global.fetch = async (url, opts) => { calls.push({ url, opts }); return reply(calls.length, opts); };
+  return { calls, handler: require('../netlify/functions/checkout').handler };
+};
+const post = (plan, step) => ({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ plan, step }) });
+
+test('checkout asks for phone and business name and links the terms', async () => {
+  const { calls, handler } = withStripe(() => ({ ok: true, json: async () => ({ client_secret: 'x' }) }));
+  await handler(post('growth', 'deposit'));
+  const sent = new URLSearchParams(calls[0].opts.body);
+  assert.strictEqual(sent.get('phone_number_collection[enabled]'), 'true');
+  assert.strictEqual(sent.get('custom_fields[0][key]'), 'business');
+  assert.match(sent.get('custom_text[submit][message]'), /ragxsolutions\.com\/terms/);
+  assert.strictEqual(sent.get('payment_intent_data[metadata][plan]'), 'growth');
+});
+
+test('a rejected optional field does not block payment', async () => {
+  const { calls, handler } = withStripe((n) => n === 1
+    ? { ok: false, status: 400, json: async () => ({ error: { message: 'Invalid custom_fields' } }) }
+    : { ok: true, json: async () => ({ client_secret: 'x' }) });
+  const res = await handler(post('starter', 'deposit'));
+  assert.strictEqual(res.statusCode, 200);
+  const sent = new URLSearchParams(calls[1].opts.body);
+  assert.strictEqual(sent.get('custom_fields[0][key]'), null);
+  assert.ok(sent.get('line_items[0][price]'));
+});
+
+test('status reports a bank payment that has not cleared as unpaid', async () => {
+  const { handler } = withStripe(() => ({ ok: true, json: async () => ({ status: 'complete', payment_status: 'unpaid', metadata: { plan: 'pro', step: 'deposit' } }) }));
+  const res = await handler({ httpMethod: 'GET', queryStringParameters: { session_id: 'cs_test_abc' } });
+  assert.deepStrictEqual(JSON.parse(res.body), { status: 'complete', paid: false, email: null, plan: 'pro', step: 'deposit' });
+});
+
+test('prices shown on the site match the amounts in the Stripe price map', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const shown = JSON.parse(/id="co-data">([^<]+)</.exec(fs.readFileSync(path.join(__dirname, '../checkout.html'), 'utf8'))[1]);
+  const src = fs.readFileSync(path.join(__dirname, '../lib/stripe-checkout.js'), 'utf8');
+  const amount = (key) => Number(new RegExp(key + ": 'price_\\w+',? // \\$(\\d+)").exec(src)[1]);
+  const { PLANS } = require('../lib/stripe-checkout');
+  for (const [id, p] of Object.entries(PLANS)) {
+    assert.strictEqual(shown[id].setup / 2, amount(p.half), id);
+    assert.strictEqual(shown[id].monthly, amount(p.monthly), id);
+  }
+});

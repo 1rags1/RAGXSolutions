@@ -17,12 +17,16 @@
       .then(function (r) { return r.json(); })
       .then(function (s) {
         if (s.status === "complete") {
-          set("Payment received", "Thank you. You're all set.",
-            "A receipt is on its way" + (s.email ? " to " + s.email : "") + ". We'll reach out within one business day with next steps.");
+          var where = s.email ? " We'll use " + s.email + " and the phone number you gave." : "";
+          var next = s.step === "launch"
+            ? "Your monthly plan is now active and renews automatically. Questions? Call or text us any time."
+            : "We'll contact you within one business day to go over your business and send the one-page agreement." + where;
+          if (s.paid) set("Payment received", "Thank you. You're all set.", next);
+          else set("Payment started", "Thank you. Your bank is processing it.", "Bank payments can take a few days to clear. " + next);
         } else if (s.status === "open") {
-          location.replace("/checkout");
+          location.replace("/checkout" + (s.plan ? "?plan=" + encodeURIComponent(s.plan) + (s.step === "launch" ? "&step=launch" : "") : ""));
         } else {
-          set("Something went wrong", "We couldn't confirm that payment.", "No worries: call or text us and we'll sort it out.");
+          set("Something went wrong", "We couldn't confirm that payment.", "Call or text us before trying again and we'll check it for you.");
         }
       })
       .catch(function () {
@@ -35,49 +39,58 @@
   if (!box) return;
   var data = JSON.parse(document.getElementById("co-data").textContent);
   var params = new URLSearchParams(location.search);
-  var plan = data[params.get("plan")] ? params.get("plan") : "starter";
-  var step = params.get("step") === "launch" ? "launch" : "deposit";
-  var select = document.getElementById("co-plan");
-  var stepBtns = document.querySelectorAll(".co-step");
+  var has = function (k) { return Object.prototype.hasOwnProperty.call(data, k); };
+  var plan = has(params.get("plan")) ? params.get("plan") : null;
+  // The launch payment (second half + first month) only opens from a link we send, never from the picker.
+  var step = plan && params.get("step") === "launch" ? "launch" : "deposit";
+  var radios = Array.prototype.slice.call(document.querySelectorAll('input[name="plan"]'));
+  var $ = function (id) { return document.getElementById(id); };
   var current = null;
   var seq = 0;
 
   function summary() {
     var p = data[plan];
     var half = p.setup / 2;
-    document.getElementById("co-title").textContent = (plan === "website" ? "Your website" : "The " + p.name + " plan") + ": " + (step === "deposit" ? "deposit." : "launch payment.");
-    var rows = step === "deposit"
-      ? [["Website build, first 50%", money(half)], ["Due today", money(half)]]
-      : [["Website build, second 50%", money(half)], [p.monthlyLabel + ", first month", money(p.monthly)], ["Due today", money(half + p.monthly)], ["Then monthly", money(p.monthly) + "/mo"]];
-    document.getElementById("co-lines").innerHTML = rows.map(function (r, i) {
-      var cls = r[0] === "Due today" ? ' class="co-total"' : "";
-      return "<div" + cls + "><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>";
+    var name = plan === "website" ? "your website" : "the " + p.name + " plan";
+    var rows;
+    if (step === "launch") {
+      $("co-title").textContent = "Launch payment for " + name + ".";
+      $("co-lead").textContent = "Your site is ready. This covers the second half of the build and your first month.";
+      $("co-opts").hidden = true;
+      $("co-next").hidden = true;
+      $("co-help").hidden = true;
+      $("co-pay-h").textContent = "Pay securely";
+      rows = [["Website build, second 50%", money(half)], [p.monthlyLabel + ", first month", money(p.monthly)], ["Due today", money(half + p.monthly)], ["Then monthly", money(p.monthly) + "/mo"]];
+      $("co-note").textContent = "Monthly billing renews automatically. 3-month minimum, then cancel any time with 30 days' notice.";
+    } else {
+      $("co-title").textContent = "Start " + name + ".";
+      rows = [["Website build, first 50%", money(half)], ["Due today", money(half)], ["At launch: other 50% + first month", money(half + p.monthly)], ["Then monthly", money(p.monthly) + "/mo"]];
+      $("co-note").textContent = "Today you only pay the deposit. Nothing else is charged until your site is ready to launch.";
+    }
+    $("co-lines").hidden = false;
+    $("co-lines").innerHTML = rows.map(function (r) {
+      return "<div" + (r[0] === "Due today" ? ' class="co-total"' : "") + "><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>";
     }).join("");
-    document.getElementById("co-note").textContent = step === "deposit"
-      ? "The other 50% and your monthly plan start when your site goes live."
-      : "Monthly billing renews automatically. 3-month minimum, then cancel any time with 30 days' notice.";
-    select.value = plan;
-    stepBtns.forEach(function (b) {
-      var on = b.dataset.step === step;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-checked", on ? "true" : "false");
+    radios.forEach(function (r) {
+      r.checked = r.value === plan;
+      if (r.checked) r.closest("label").hidden = false; // a plan sold by link only still shows when linked to
     });
   }
 
   function fail(msg) {
-    box.innerHTML = "";
-    var p = document.createElement("p");
-    p.className = "co-error";
-    p.textContent = msg;
-    box.appendChild(p);
+    box.innerHTML = '<div class="co-error" role="alert"><p></p><p><button type="button" class="btn btn-ink">Try again</button></p><p>Or call or text <a href="tel:+14693149514">(469) 314-9514</a> and we\'ll take care of it.</p></div>';
+    box.querySelector("p").textContent = msg;
+    box.querySelector("button").addEventListener("click", function () {
+      if (window.Stripe) mount(); else location.reload();
+    });
   }
 
   function mount() {
     var mine = ++seq;
     summary();
-    history.replaceState(null, "", "/checkout?plan=" + plan + "&step=" + step);
+    history.replaceState(null, "", "/checkout?plan=" + plan + (step === "launch" ? "&step=launch" : ""));
     if (current) { current.destroy(); current = null; }
-    box.innerHTML = '<p class="co-loading">Loading secure checkout…</p>';
+    box.innerHTML = '<p class="co-loading" role="status">Loading secure checkout…</p>';
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: plan, step: step }) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
@@ -94,13 +107,20 @@
           co.mount("#checkout");
         });
       })
-      .catch(function (e) { if (mine === seq) fail(e.message || "Checkout is unavailable right now. Please call or text us."); });
+      .catch(function (e) { if (mine === seq) fail(e.message || "Checkout is unavailable right now."); });
   }
 
-  select.addEventListener("change", function () { plan = select.value; mount(); });
-  stepBtns.forEach(function (b) {
-    b.addEventListener("click", function () { if (b.dataset.step !== step) { step = b.dataset.step; mount(); } });
+  radios.forEach(function (r) {
+    r.addEventListener("change", function () {
+      plan = r.value;
+      mount();
+      // On phones the card form sits below the picker: bring it into view.
+      if (window.matchMedia("(max-width: 980px)").matches) $("co-lines").scrollIntoView({ block: "start" });
+    });
   });
-  if (window.Stripe) mount();
-  else window.addEventListener("load", mount);
+  if (plan) {
+    summary();
+    if (window.Stripe) mount();
+    else window.addEventListener("load", mount);
+  }
 })();
