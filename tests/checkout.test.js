@@ -89,7 +89,7 @@ test('checkout asks for phone and business name and links the terms', async () =
   await handler(post('growth', 'deposit'));
   const sent = new URLSearchParams(calls[0].opts.body);
   assert.strictEqual(sent.get('phone_number_collection[enabled]'), 'true');
-  assert.strictEqual(sent.get('payment_method_types[0]'), 'card');
+  assert.strictEqual(sent.get('allowed_payment_method_types[0]'), 'card');
   assert.strictEqual(sent.get('adaptive_pricing[enabled]'), 'false');
   assert.strictEqual(sent.get('custom_fields[0][key]'), 'business');
   assert.match(sent.get('custom_text[submit][message]'), /ragxsolutions\.com\/terms/);
@@ -105,6 +105,17 @@ test('a rejected optional field does not block payment', async () => {
   const sent = new URLSearchParams(calls[1].opts.body);
   assert.strictEqual(sent.get('custom_fields[0][key]'), null);
   assert.ok(sent.get('line_items[0][price]'));
+});
+
+test('only the rejected field is dropped when Stripe names it', async () => {
+  const { calls, handler } = withStripe((n) => n === 1
+    ? { ok: false, status: 400, json: async () => ({ error: { message: 'Received unknown parameter', param: 'allowed_payment_method_types[0]' } }) }
+    : { ok: true, json: async () => ({ client_secret: 'x' }) });
+  const res = await handler(post('starter', 'launch'));
+  assert.strictEqual(res.statusCode, 200);
+  const sent = new URLSearchParams(calls[1].opts.body);
+  assert.strictEqual(sent.get('allowed_payment_method_types[0]'), null);
+  assert.strictEqual(sent.get('custom_fields[0][key]'), 'business');
 });
 
 test('status reports a bank payment that has not cleared as unpaid', async () => {

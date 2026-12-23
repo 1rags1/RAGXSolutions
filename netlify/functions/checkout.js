@@ -23,6 +23,7 @@ async function stripe(path, { method = 'GET', params } = {}) {
   if (!res.ok) {
     const err = new Error((data.error && data.error.message) || `Stripe error ${res.status}`);
     err.status = res.status;
+    err.param = (data.error && data.error.param) || '';
     throw err;
   }
   return data;
@@ -46,7 +47,8 @@ const submitText = (step) => {
     : `Monthly plans have a 3-month minimum, then cancel any time with 30 days' notice. By paying you agree to our ${terms}.`;
 };
 
-// A rejected optional field must never stop someone from paying, so on a bad-request error retry without the extras.
+// A rejected optional field must never stop someone from paying, so on a bad-request error
+// drop just the field Stripe names (or all extras if it names none of them) and try again.
 async function createSession(params, extras) {
   const create = async (p) => {
     try {
@@ -57,12 +59,17 @@ async function createSession(params, extras) {
       return stripe('checkout/sessions', { method: 'POST', params: { ...p, ui_mode: 'embedded' } });
     }
   };
-  try {
-    return await create({ ...params, ...extras });
-  } catch (e) {
-    if (e.status !== 400) throw e;
-    console.error('Checkout extras rejected, retrying without them:', e.message);
-    return create(params);
+  let left = { ...extras };
+  for (;;) {
+    try {
+      return await create({ ...params, ...left });
+    } catch (e) {
+      if (e.status !== 400 || !Object.keys(left).length) throw e;
+      const field = e.param.split('[')[0];
+      console.error(`Checkout field rejected (${field || 'unnamed'}), retrying without it:`, e.message);
+      if (field in left) delete left[field];
+      else left = {};
+    }
   }
 }
 
@@ -110,7 +117,8 @@ exports.handler = async (event) => {
   };
   // Who paid and how to reach them, plus the terms next to the Pay button.
   const extras = {
-    payment_method_types: ['card'], // includes Apple Pay and Google Pay; hides crypto, Klarna and slow bank debits
+    // Replaces payment_method_types, which Stripe removed in Sept 2026.
+    allowed_payment_method_types: ['card'], // includes Apple Pay and Google Pay; hides crypto, Klarna and slow bank debits
     adaptive_pricing: { enabled: false }, // always show US dollars
     phone_number_collection: { enabled: true },
     custom_fields: [{ key: 'business', label: { type: 'custom', custom: 'Business name' }, type: 'text' }],
