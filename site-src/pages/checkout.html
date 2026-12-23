@@ -1,5 +1,5 @@
 <!--{"title":"Get started and pay online | RAGX Solutions","description":"Pick a RAGX Solutions plan and pay the website deposit by card. Secure checkout by Stripe.","path":"/checkout","noindex":true}-->
-<section class="page-hero co-top">
+<!--if:pay--><section class="page-hero co-top">
   <div class="wrap">
     <h1 id="co-title">Get started.</h1>
     <p class="lead" id="co-lead">Pay half your website build by card today, the rest at launch. It takes about 2 minutes.</p>
@@ -35,6 +35,14 @@
     </div>
   </div>
 </section>
+<!--else--><section class="page-hero" style="min-height:60vh">
+  <div class="wrap">
+    <h1>Online payment opens soon.</h1>
+    <p class="lead">For now, every project starts with a short call. Tell us about your business and we'll get you started.</p>
+    <div class="cta-row"><a class="btn btn-accent btn-lg arrow" href="/#contact">Book a 15-minute call</a><a class="btn btn-ghost btn-lg" href="tel:{{tel}}">Call {{phone}}</a></div>
+  </div>
+</section>
+<!--end-->
 <script type="application/json" id="co-data">{{checkout_plans}}</script>
-<script src="https://js.stripe.com/endive/stripe.js" defer></script>
-<script src="/assets/checkout.js" defer></script>
+<!--if:pay--><script src="https://js.stripe.com/endive/stripe.js" defer></script>
+<script src="/assets/checkout.js" defer></script><!--else--><!--end-->

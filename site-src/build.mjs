@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import checkout from "../lib/stripe-checkout.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -23,9 +24,8 @@ export const SITE = {
   region: "TX",
   areas: ["McKinney", "Allen", "Frisco", "Prosper", "Plano", "Melissa", "Celina", "Fairview"],
   foundingSpotsLeft: 5,
-  // Show "Pay the deposit" links on plan cards. Keep false until Stripe is activated and live keys are in
-  // Netlify; /checkout itself still works for testing with sandbox keys.
-  checkoutLive: true,
+  // Shows the pay buttons. Controlled by settings.paused in lib/stripe-checkout.js.
+  checkoutLive: !checkout.settings.paused,
   // Plans a visitor can start and pay for without talking to us first. Remove an id to send that plan's
   // button to the call form instead; its /checkout?plan=<id> link still works for clients you send it to.
   payOnline: ["website"]
@@ -182,7 +182,7 @@ function renderPicker() {
 function renderPlans() {
   const how = `<div class="how">
   <div><b>1</b><p><strong>One flat monthly price.</strong> Hosting, edits and support included. No surprise bills.</p></div>
-  <div><b>2</b><p><strong>A one-time website build.</strong> Pay 50% online to start, 50% at launch.</p></div>
+  <div><b>2</b><p><strong>A one-time website build.</strong> ${SITE.checkoutLive ? "Pay 50% online to start" : "Paid 50% to start"}, 50% at launch.</p></div>
   <div><b>3</b><p><strong>Bigger plan, smaller build fee.</strong> The monthly covers more, so the build costs less up front.</p></div>
 </div>`;
   const cards = PLANS.map(
@@ -321,8 +321,10 @@ for (const file of readdirSync(pagesDir).filter((f) => f.endsWith(".html")).sort
   const m = src.match(/^<!--([\s\S]*?)-->/);
   if (!m) throw new Error(`${file}: missing meta comment`);
   const meta = JSON.parse(m[1]);
+  // <!--if:pay-->...<!--else-->...<!--end--> picks a version by whether the site is taking payments.
   const body = src
     .slice(m[0].length)
+    .replace(/<!--if:pay-->([\s\S]*?)<!--else-->([\s\S]*?)<!--end-->/g, (_, on, off) => (SITE.checkoutLive ? on : off))
     .replaceAll("{{spots}}", String(SITE.foundingSpotsLeft))
     .replaceAll("{{plans}}", renderPlans())
     .replaceAll("{{founding}}", renderFounding())
