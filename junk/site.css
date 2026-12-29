@@ -190,3 +190,18 @@ textarea{resize:vertical;display:block}
 @media (max-width:900px){.hello{grid-template-columns:1fr}}
 .hand{word-spacing:-.3em;-webkit-text-stroke:.5px}
 @media (min-width:761px) and (min-aspect-ratio:5/2){.hero{--w:calc(max(600px,min(100svh - 150px,860px))*2.25);max-width:var(--w);margin-inline:auto}.hero-copy{padding-left:max(clamp(20px,4vw,60px),calc((var(--w) - 1280px)/2))}}
+/* iPhones add padding and border on top of a date box's full width, so the wrapper carries them instead. */
+.date{border:1.5px solid #8b958c;border-radius:12px;background:#fff;padding:0 16px;margin-bottom:18px;overflow:hidden}
+.card .date input{display:block;-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;outline:0;min-height:51px;text-align:left}
+.date:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.date input::-webkit-date-and-time-value{text-align:left;margin:0}
+@media (max-width:520px){.pair.long{grid-template-columns:1fr;gap:0}}
+.card .btn[hidden]{display:none}
+.prog{margin:36px 0 14px}.prog p{margin:12px 0 0;font-weight:700}.prog .note{margin-top:4px;font-weight:400}
+.road{--p:0;position:relative;height:12px;margin-top:80px;border-radius:6px;background:var(--tile)}
+.road i{position:absolute;inset:0 auto 0 0;width:calc(var(--p)*1%);min-width:12px;border-radius:6px;background:var(--pine2);transition:width .4s;overflow:hidden}
+.road i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.road svg{position:absolute;bottom:16px;left:calc(var(--p)*1%);width:40px;height:40px;margin-left:calc(var(--p)*-.4px);transition:left .4s,margin-left .4s}
+@media (prefers-reduced-motion:no-preference){.road i::after{animation:shine 1.3s linear infinite}.road svg{animation:drive .5s ease-in-out infinite alternate}}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes drive{to{transform:translateY(-3px)}}
