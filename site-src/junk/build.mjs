@@ -8,7 +8,7 @@ const out = join(dirname(fileURLToPath(import.meta.url)), "../../junk");
 const URL_ = "https://junk.ragxsolutions.com";
 const PHONE = { show: "(214) 578-2985", e164: "+12145782985" };
 const SMS = `sms:${PHONE.e164}?&amp;body=${encodeURIComponent("Hi IR Junk, can you haul this? My ZIP is ")}`;
-const CITIES = ["Frisco", "Prosper", "McKinney", "Celina", "Allen", "Plano", "Melissa", "Fairview"];
+const CITIES = ["Frisco", "Prosper", "McKinney", "Plano", "Richardson", "Allen", "Celina", "Melissa", "Fairview"];
 
 // Approved 2026-12-28. "From" prices, before sales tax.
 const LOADS = [
@@ -91,21 +91,21 @@ ${img("truck3")}
 const intro = (h, p) => `<section class="intro wrap"><h1>${h}</h1><p class="lead">${p}</p></section>`;
 const itemTiles = ITEMS.map(([n, i]) => `<li><a href="quote.html?items=${encodeURIComponent(n)}">${img(i)}<span>${n}</span></a></li>`).join("");
 const no = `<ul class="no"><li>Paint, chemicals and other liquids</li><li>Batteries</li><li>Fridges, freezers and AC units, because of the refrigerant</li><li>Concrete, brick, dirt and heavy rubble</li><li>Anything two people can't lift safely</li></ul>`;
-const cityList = `<ul class="cities">${CITIES.map((c) => `<li>${c}</li>`).join("")}</ul>`;
+const cityList = `<ul class="cities">${["All over DFW", ...CITIES].map((c) => `<li>${c}</li>`).join("")}</ul>`;
 const faq = (qs) => `<div class="faq">${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
 const Q = {
   price: ["What does the price cover?", "Loading, hauling and the dump fee. Weight, stairs and a long carry can raise it. You get the final number in writing before we lift anything. Sales tax is extra."],
   book: ["Can I book a pickup right now?", "Not yet. We're just getting started, so for now the form is an availability check. We'll reply with a price and tell you when we can take jobs in your area."],
   big: ["What if it's more than one truckload?", `Each extra trip starts at $${EXTRA}, and we agree on it in writing first. For a really big job we can rent a larger truck and quote that separately.`],
   photo: ["What should I take photos of?", "The whole pile from a few steps back, then the biggest item up close. If there are stairs or a long walk to the driveway, send one of that too."],
-  city: ["Do you come to my city?", "We're based in McKinney and focus on Frisco, Prosper and the towns around them. Some cities limit who can haul junk, so we check yours before we quote. We don't take jobs inside Dallas city limits yet."]
+  city: ["Do you come to my city?", "Most likely. We're based in McKinney and haul all over the DFW Metroplex. Some cities limit who can haul junk, so we check yours before we quote. We don't take jobs inside Dallas city limits yet."]
 };
 
-page("index", "IR Junk | Junk removal in Frisco, Prosper and McKinney", "Two local guys with a truck. Send a few photos, get a price in writing, and we haul it off. Single items from $165.", `
+page("index", "IR Junk | Junk removal in the DFW Metroplex", "Two local guys with a truck. Send a few photos, get a price in writing, and we haul it off. Single items from $165.", `
 <section class="hero">
 <picture><source media="(max-width:760px)" srcset="img/hero-tall.webp"><img src="img/hero-wide.webp" width="2200" height="1265" alt="A white pickup loaded with a couch, dresser and boxes in front of a brick house with its garage open" fetchpriority="high"></picture>
 <div class="hero-copy"><h1>What needs to go?</h1>
-<p>Send a few photos and get a price in writing. We're two local guys with a truck, hauling junk in Frisco, Prosper and McKinney.</p></div>
+<p>Send a few photos and get a price in writing. We're two local guys with a truck, hauling junk all over the DFW Metroplex.</p></div>
 </section>
 <form class="start wrap" action="quote.html" id="start">
 <fieldset><legend>Tap what you've got</legend><div class="picks">${ITEMS.map(([n, i]) => `<label><input type="checkbox" value="${n}">${img(i, "", 'loading="eager"')}<span>${n}</span></label>`).join("")}</div></fieldset>
@@ -132,7 +132,7 @@ page("index", "IR Junk | Junk removal in Frisco, Prosper and McKinney", "Two loc
 
 <section class="wrap hello"><h2>A note from us</h2><div><p>When you text us, you're texting one of us. We look at your photos ourselves, we work out the price ourselves, and we're the ones who carry it out the door. If a job isn't right for us, we'll tell you.</p><p class="hand">Ismi &amp; Rags</p><a class="more" href="about.html">More about us</a></div></section>
 
-<section class="wrap area"><div><h2>Close to home</h2><p>We're based in McKinney and focus on Frisco, Prosper and the towns around them.</p><p><a class="more" href="areas.html">Check your city</a></p></div>${cityList}</section>
+<section class="wrap area"><div><h2>All over DFW</h2><p>We're based in McKinney and haul across the DFW Metroplex. We don't take jobs inside Dallas city limits yet.</p><p><a class="more" href="areas.html">Check your city</a></p></div>${cityList}</section>
 
 <section class="wrap ask"><h2>Good questions</h2>${faq([Q.price, Q.photo, Q.big, Q.book])}</section>
 ${cta("Take a photo. We'll take the junk.", "Send us the pile and we'll send you a price.")}
@@ -155,14 +155,14 @@ ${intro("What we take", "Furniture, appliances without refrigerant, garage clutt
 ${cta("Not sure about something?", "Send a photo and we'll tell you.")}
 `);
 
-page("areas", "Service area | IR Junk", "IR Junk is based in McKinney and focuses on Frisco, Prosper and nearby towns north of Dallas.", `
-${intro("Where we work", "We're based in McKinney and focus on Frisco, Prosper and the towns around them.")}
+page("areas", "Service area | IR Junk", "IR Junk is based in McKinney, Texas and hauls junk across the DFW Metroplex.", `
+${intro("Where we work", "We're based in McKinney and haul all over the DFW Metroplex.")}
 <section class="wrap">${cityList}</section>
-<section class="wrap two"><div><h2>Somewhere else in DFW?</h2><p>Send us your ZIP anyway. If we can make the drive work, we'll quote it.</p></div><div><h2>City rules</h2><p>Some cities limit who can haul junk, so we check yours before we quote. We don't take jobs inside Dallas city limits yet.</p></div></section>
+<section class="wrap two"><div><h2>Don't see your city?</h2><p>These are just some of the cities we cover. Send us your ZIP and we'll tell you if we can make the drive.</p></div><div><h2>City rules</h2><p>Some cities limit who can haul junk, so we check yours before we quote. We don't take jobs inside Dallas city limits yet.</p></div></section>
 ${cta("Are we in your area?", "Send your ZIP and a photo to find out.")}
 `);
 
-page("about", "About us | IR Junk", "Ismi and Rags are two college kids with a truck, hauling junk in McKinney, Frisco and Prosper.", `
+page("about", "About us | IR Junk", "Ismi and Rags are two college kids with a truck, hauling junk all over the DFW Metroplex.", `
 ${intro("Two college kids and a truck", "We're Ismi and Rags, and we're working to earn our own money.")}
 <section class="wrap story"><div><p>We know it isn't always just junk. Sometimes it's the couch your family grew up on, or a garage full of things that belonged to someone you love. We'll be careful with it, and with your home.</p>
 <p>We're new, and there's no big company behind us. Every job matters to us, and so does every person who gives us a chance. You'll get an honest price, the two of us at your door, and our best work.</p>
@@ -182,13 +182,14 @@ page("quote", "Free quote | IR Junk", "Send photos of your junk and get a price 
 <input id="photos" type="file" accept="image/*" multiple aria-describedby="e-photos" aria-label="Add photos"><ul id="thumbs" class="thumbs"></ul><p class="err" id="e-photos" role="status"></p></fieldset>
 <fieldset class="card"><legend>Where is it?</legend>
 <div class="pair"><div><label for="zip">ZIP</label><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-describedby="e-zip"><p class="err" id="e-zip"></p></div><div><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" maxlength="80"></div></div>
-<div class="pair"><div><label for="stairs">Stairs</label><select id="stairs" name="stairs">${opt(["No stairs", "One flight", "Two or more flights", "Elevator"])}</select></div><div><label for="carry">Carry to the truck</label><select id="carry" name="carry">${opt(["Driveway", "Under 50 feet", "50 to 150 feet", "Over 150 feet"])}</select></div></div>
-<label for="date">Preferred date <span class="opt">(optional)</span></label><input id="date" name="date" type="date"></fieldset>
+<div class="pair long"><div><label for="stairs">Stairs</label><select id="stairs" name="stairs">${opt(["No stairs", "One flight", "Two or more flights", "Elevator"])}</select></div><div><label for="carry">Carry to the truck</label><select id="carry" name="carry">${opt(["Driveway", "Under 50 feet", "50 to 150 feet", "Over 150 feet"])}</select></div></div>
+<label for="date">Preferred date <span class="opt">(optional)</span></label><div class="date"><input id="date" name="date" type="date"></div></fieldset>
 <fieldset class="card"><legend>Where do we send the price?</legend>
 <div class="pair"><div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="120" required aria-describedby="e-name"><p class="err" id="e-name"></p></div><div><label for="phone">Mobile phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required aria-describedby="e-phone"><p class="err" id="e-phone"></p></div></div>
 <div class="sizes" role="radiogroup" aria-label="How should we reach you?"><label><input type="radio" name="contact" value="text" checked><span>Text me</span></label><label><input type="radio" name="contact" value="call"><span>Call me</span></label></div>
 <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-<button class="btn" type="submit">Check availability</button><p id="status" class="err" role="status"></p>
+<button class="btn" type="submit">Check availability</button>
+<div id="prog" class="prog" hidden><div class="road" id="road" role="progressbar" aria-label="Sending your request" aria-valuemin="0" aria-valuemax="100"><i></i>${mark}</div><p id="prog-text" role="status"></p><p class="note" id="prog-note"></p></div><p id="status" class="err" role="status"></p>
 <p class="note">If you pick "Text me", you agree to texts from IR Junk about this request. Message and data rates may apply. Reply STOP to opt out. <a href="privacy.html">Privacy</a></p></fieldset>
 </form>
 <aside class="sum" id="sum"><div class="sum-pic">${img("truck3", "", 'id="sum-img"')}</div><h2>Your quote so far</h2><p id="sum-items">Tap what you've got and it shows up here.</p><p class="big" id="sum-big" hidden><small>from</small> <b id="sum-price"></b></p><p class="note" id="sum-note">Not sure about size? Photos are enough.</p><p>Rather text? Send photos and your ZIP to <a href="${SMS}">${PHONE.show}</a>.</p></aside>

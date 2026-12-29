@@ -127,9 +127,60 @@
     return first;
   }
 
+  // Sends the request and reports real upload progress. Gives up when nothing has moved for a while,
+  // so a dead connection ends in a clear message instead of an endless wait.
+  function send(body, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      var uploaded = false;
+      var sent = 0;
+      var last = Date.now();
+      var timer = setInterval(function () {
+        var idle = Date.now() - last;
+        if (idle > 45000) { xhr.abort(); return; }
+        onProgress(null, uploaded, idle > 6000);
+      }, 1000);
+      function fail() { clearInterval(timer); var e = new Error("send"); e.uploaded = uploaded; reject(e); }
+      xhr.upload.onprogress = function (e) { if (e.loaded > sent) { sent = e.loaded; last = Date.now(); } if (e.lengthComputable) onProgress(e.loaded / e.total, false, Date.now() - last > 6000); };
+      xhr.upload.onload = function () { last = Date.now(); uploaded = true; onProgress(1, true, false); };
+      xhr.onload = function () {
+        clearInterval(timer);
+        var out = {};
+        try { out = JSON.parse(xhr.responseText); } catch (x) { /* not JSON: treated as a failure */ }
+        resolve({ ok: xhr.status >= 200 && xhr.status < 300 && out.ok, out: out });
+      };
+      xhr.onerror = xhr.onabort = fail;
+      xhr.open("POST", "/api/junk-lead");
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.send(body);
+    });
+  }
+
+  var prog = document.getElementById("prog");
+  var road = document.getElementById("road");
+  function setText(id, t) { var el = document.getElementById(id); if (el.textContent !== t) el.textContent = t; }
+  // The upload fills the first 90%. The rest fills only when we know the request arrived.
+  function progress(part, uploaded, slow) {
+    if (part !== null) {
+      var pct = Math.round(part * 90);
+      road.style.setProperty("--p", pct);
+      road.setAttribute("aria-valuenow", pct);
+      setText("prog-text", uploaded ? "Uploaded. Making sure we got it…" : photos.length ? "Sending your photos…" : "Sending your request…");
+    }
+    setText("prog-note", slow ? "Your connection is slow, but we're still trying. Keep this page open." : "Keep this page open until you see “Got it.”");
+  }
+  function warn(e) { e.preventDefault(); e.returnValue = ""; }
+  function sending(on) {
+    button.hidden = on;
+    button.disabled = on;
+    prog.hidden = !on;
+    if (on) { progress(0, false, false); prog.scrollIntoView({ block: "center", behavior: "smooth" }); window.addEventListener("beforeunload", warn); }
+    else window.removeEventListener("beforeunload", warn);
+  }
+
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !prog.hidden) return;
     status.textContent = "";
     var bad = firstProblem();
     if (bad) { document.getElementById(bad).focus(); return; }
@@ -140,12 +191,14 @@
     var s = size();
     data.items = [picked().join(", "), f.items.value.trim(), s.value ? "Load size they picked: " + s.dataset.name + " (from $" + s.dataset.price + ")" : ""].filter(Boolean).join("\n");
 
-    button.disabled = true;
-    button.textContent = "Sending…";
+    sending(true);
     try {
-      var res = await fetch("/api/junk-lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      var out = await res.json().catch(function () { return {}; });
-      if (res.ok && out.ok) {
+      var res = await send(JSON.stringify(data), progress);
+      var out = res.out;
+      if (res.ok) {
+        road.style.setProperty("--p", 100);
+        await new Promise(function (r) { setTimeout(r, 450); });
+        sending(false);
         document.getElementById("done-text").textContent = "Thanks, " + data.name.trim().split(/\s+/)[0] + ". We'll look it over and " + (data.contact === "text" ? "text" : "call") + " you with a price and when we can take jobs in your area. Nothing is booked yet.";
         form.hidden = true;
         document.getElementById("sum").hidden = true;
@@ -155,12 +208,15 @@
         done.focus();
         return;
       }
+      sending(false);
       if (out.field) { err(out.field, out.error); document.getElementById(out.field).focus(); }
       else throw new Error("send");
     } catch (x) {
-      status.textContent = "That didn't send. Your answers are still here, so try again, or text us instead.";
+      sending(false);
+      status.textContent = x.uploaded
+        ? "Your connection dropped before we could confirm it arrived. Your answers are still here, so try again, or text us instead."
+        : "That didn't send. Your answers are still here, so try again, or text us instead.";
+      status.scrollIntoView({ block: "center" });
     }
-    button.disabled = false;
-    button.textContent = "Check availability";
   });
 })();
