@@ -189,4 +189,4 @@ textarea{resize:vertical;display:block}
 .hello .more{display:inline-block;margin-top:20px}
 @media (max-width:900px){.hello{grid-template-columns:1fr}}
 .hand{word-spacing:-.3em;-webkit-text-stroke:.5px}
-
+@media (min-width:761px) and (min-aspect-ratio:5/2){.hero{--w:calc(max(600px,min(100svh - 150px,860px))*2.25);max-width:var(--w);margin-inline:auto}.hero-copy{padding-left:max(clamp(20px,4vw,60px),calc((var(--w) - 1280px)/2))}}

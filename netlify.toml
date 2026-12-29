@@ -116,6 +116,13 @@
   status = 200
 
 # IR Junk: junk.ragxsolutions.com serves the /junk folder. Keep this below the /api rules, because the first match wins.
+# Netlify rewrites the pages' own links to /junk/..., so send those to the short address.
+[[redirects]]
+  from = "https://junk.ragxsolutions.com/junk/*"
+  to = "https://junk.ragxsolutions.com/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "https://junk.ragxsolutions.com/*"
   to = "/junk/:splat"
