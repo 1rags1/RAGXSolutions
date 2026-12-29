@@ -16,18 +16,28 @@
     if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
   }
 
-  // Hero chips add or remove an item in "What's going?".
-  document.querySelectorAll(".chip").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      var item = chip.dataset.item;
-      var on = chip.getAttribute("aria-pressed") !== "true";
-      chip.setAttribute("aria-pressed", String(on));
-      var list = f.items.value.split(",").map(function (s) { return s.trim(); }).filter(function (s) { return s && s !== item; });
-      if (on) list.push(item);
-      f.items.value = list.join(", ");
-      err("items", "");
-    });
-  });
+  var picks = Array.from(form.querySelectorAll('input[name="pick"]'));
+  var sizes = Array.from(form.querySelectorAll('input[name="size"]'));
+  function picked() { return picks.filter(function (p) { return p.checked; }).map(function (p) { return p.value; }); }
+  function size() { return sizes.filter(function (r) { return r.checked; })[0]; }
+
+  // Items or a load size chosen on another page arrive in the address.
+  var query = new URLSearchParams(location.search);
+  var wanted = (query.get("items") || "").split(",");
+  picks.forEach(function (p) { if (wanted.indexOf(p.value) > -1) p.checked = true; });
+  sizes.forEach(function (r) { if (r.value && r.value === query.get("size")) r.checked = true; });
+
+  function summary() {
+    var list = picked();
+    var s = size();
+    document.getElementById("sum-items").textContent = list.join(", ") || "Tap what you've got and it shows up here.";
+    document.getElementById("sum-big").hidden = !s.value;
+    document.getElementById("sum-price").textContent = s.value ? "$" + s.dataset.price : "";
+    document.getElementById("sum-note").textContent = s.value ? s.dataset.name + ". We'll confirm the exact price from your photos. Sales tax is extra." : "Not sure about size? Photos are enough.";
+    document.getElementById("sum-img").src = "img/" + (s.dataset.img || "truck3") + ".webp";
+  }
+  picks.concat(sizes).forEach(function (i) { i.addEventListener("change", function () { err("items", ""); summary(); }); });
+  summary();
 
   // Shrinks a photo so six fit in one request. Redrawing it also drops hidden data such as GPS location.
   function shrink(file) {
@@ -104,7 +114,7 @@
   function firstProblem() {
     var digits = f.phone.value.replace(/\D/g, "");
     var checks = [
-      ["items", f.items.value.trim(), "Tell us what needs to go."],
+      ["items", picked().length || f.items.value.trim(), "Tap an item or tell us what needs to go."],
       ["zip", /^\d{5}$/.test(f.zip.value.trim()), "Add your 5-digit ZIP."],
       ["name", f.name.value.trim(), "Add your name."],
       ["phone", /^1?\d{10}$/.test(digits), "Add a 10-digit phone number."]
@@ -125,7 +135,10 @@
     if (bad) { document.getElementById(bad).focus(); return; }
 
     var data = { photos: photos.map(function (p) { return p.split(",")[1]; }) };
-    ["items", "stairs", "carry", "zip", "city", "date", "name", "phone", "contact", "website"].forEach(function (n) { data[n] = f[n].value; });
+    ["stairs", "carry", "zip", "city", "date", "name", "phone", "contact", "website"].forEach(function (n) { data[n] = f[n].value; });
+
+    var s = size();
+    data.items = [picked().join(", "), f.items.value.trim(), s.value ? "Load size they picked: " + s.dataset.name + " (from $" + s.dataset.price + ")" : ""].filter(Boolean).join("\n");
 
     button.disabled = true;
     button.textContent = "Sending…";
@@ -135,6 +148,8 @@
       if (res.ok && out.ok) {
         document.getElementById("done-text").textContent = "Thanks, " + data.name.trim().split(/\s+/)[0] + ". We'll look it over and " + (data.contact === "text" ? "text" : "call") + " you with a price and when we can take jobs in your area. Nothing is booked yet.";
         form.hidden = true;
+        document.getElementById("sum").hidden = true;
+        document.querySelector(".qhead").hidden = true;
         var done = document.getElementById("done");
         done.hidden = false;
         done.focus();
@@ -148,11 +163,4 @@
     button.disabled = false;
     button.textContent = "Check availability";
   });
-
-  // The phone bar steps aside while the form is on screen.
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) {
-      document.getElementById("bar").classList.toggle("off", en[0].isIntersecting);
-    }).observe(document.getElementById("quote"));
-  }
 })();

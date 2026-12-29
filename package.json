@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "start": "node server.js",
-    "build": "node site-src/build.mjs && node templates/trade-site/build.mjs"
+    "build": "node site-src/build.mjs && node templates/trade-site/build.mjs && node site-src/junk/build.mjs"
   },
   "keywords": [],
   "author": "",
