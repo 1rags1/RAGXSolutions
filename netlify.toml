@@ -1,6 +1,11 @@
 [build]
   functions = "netlify/functions"
 
+# FORWARD_TO is the owner's cell, which IR Junk publishes on purpose (owner approved 2026-12-28).
+# Netlify's secret scan skips only this key and still checks every other secret.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "FORWARD_TO"
+
 [functions]
   included_files = ["lib/**"]
 
