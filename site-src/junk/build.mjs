@@ -29,7 +29,7 @@ const img = (n, alt = "", o = "") => {
   const [w, h] = n.startsWith("truck") ? [1200, 720] : [640, 560];
   return `<img src="img/${n}.webp" width="${w}" height="${h}" alt="${alt}" ${o || 'loading="lazy"'}>`;
 };
-const mark = `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#ffb52e"/><path d="M6 28.5h22.5V19q0-1.5 1.5-1.5h5.2q1.2 0 1.9 1l4.4 6.6 1.6.6q1.4.5 1.4 2V36H6z" fill="#14302a"/><path d="M31.5 20.5h3.4l3 4.6h-6.4z" fill="#ffb52e"/><g fill="#14302a" stroke="#ffb52e" stroke-width="2"><circle cx="14.5" cy="36" r="4.8"/><circle cx="36" cy="36" r="4.8"/></g><g fill="none" stroke="#14302a" stroke-width="4.4"><path d="M10.2 9.5V26M17.2 26V11.7h4.2a3.6 3.6 0 0 1 0 7.2h-4.2"/></g><path d="M18.4 18.2h4.9L28 26h-5.2z" fill="#14302a"/></svg>`;
+const mark = `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#f4c435"/><path d="M6 28.5h22.5V19q0-1.5 1.5-1.5h5.2q1.2 0 1.9 1l4.4 6.6 1.6.6q1.4.5 1.4 2V36H6z" fill="#1f4a33"/><path d="M31.5 20.5h3.4l3 4.6h-6.4z" fill="#f4c435"/><g fill="#1f4a33" stroke="#f4c435" stroke-width="2"><circle cx="14.5" cy="36" r="4.8"/><circle cx="36" cy="36" r="4.8"/></g><g fill="none" stroke="#1f4a33" stroke-width="4.4"><path d="M10.2 9.5V26M17.2 26V11.7h4.2a3.6 3.6 0 0 1 0 7.2h-4.2"/></g><path d="M18.4 18.2h4.9L28 26h-5.2z" fill="#1f4a33"/></svg>`;
 const opt = (xs) => xs.map((x) => `<option>${x}</option>`).join("");
 
 function page(slug, title, desc, body, { script = "", bar = true } = {}) {
@@ -41,7 +41,7 @@ function page(slug, title, desc, body, { script = "", bar = true } = {}) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${desc}">
-<meta name="theme-color" content="#f3f0e8">
+<meta name="theme-color" content="#fcfbf8">
 <link rel="canonical" href="${URL_}/${path}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${URL_}/${path}">
@@ -125,6 +125,8 @@ page("index", "IR Junk | Junk removal in Frisco, Prosper and McKinney", "Two loc
 
 <section class="wrap"><div class="head"><h2>If it fits in a pickup, ask us</h2><a class="more" href="what-we-take.html">What we can and can't take</a></div><ul class="tiles">${itemTiles}</ul></section>
 
+<section class="wrap hello"><h2>A note from us</h2><div><p>When you text us, you're texting one of us. We look at your photos ourselves, we work out the price ourselves, and we're the ones who carry it out the door. If a job isn't right for us, we'll tell you.</p><p class="hand">Ismi &amp; Rags</p><a class="more" href="about.html">More about us</a></div></section>
+
 <section class="wrap area"><div><h2>Close to home</h2><p>We're based in McKinney and focus on Frisco, Prosper and the towns around them.</p><p><a class="more" href="areas.html">Check your city</a></p></div>${cityList}</section>
 
 <section class="wrap ask"><h2>Good questions</h2>${faq([Q.price, Q.photo, Q.big, Q.book])}</section>
@@ -155,12 +157,12 @@ ${intro("Where we work", "We're based in McKinney and focus on Frisco, Prosper a
 ${cta("Are we in your area?", "Send your ZIP and a photo to find out.")}
 `);
 
-page("about", "About us | IR Junk", "IR Junk is Ismi and Rags, two college guys and cricket teammates with a truck in McKinney, TX.", `
-${intro("Two guys, one truck", "IR stands for Instant Removal. It also stands for Ismi and Rags.")}
-<section class="wrap story"><div><p>We play cricket on the same team and live near McKinney. In July 2027 there's a tournament in England, and we're paying our own way there. Hauling junk is how.</p>
-<p>So it's just the two of us. We answer your text, we price the job, and we're the ones who show up to carry the couch.</p>
-<p>We're new at this, and we'd rather say so. What we can promise is a price in writing before we lift anything, and a straight answer if a job isn't right for us.</p></div>${img("garage")}</section>
-${cta("Help two guys get to England", "And get your garage back.")}
+page("about", "About us | IR Junk", "Ismi and Rags are two college kids with a truck, hauling junk in McKinney, Frisco and Prosper.", `
+${intro("Two college kids and a truck", "We're Ismi and Rags, and we're working to earn our own money.")}
+<section class="wrap story"><div><p>We know it isn't always just junk. Sometimes it's the couch your family grew up on, or a garage full of things that belonged to someone you love. We'll be careful with it, and with your home.</p>
+<p>We're new, and there's no big company behind us. Every job matters to us, and so does every person who gives us a chance. You'll get an honest price, the two of us at your door, and our best work.</p>
+<p>Thank you for giving two kids a shot.</p><p class="hand">Ismi &amp; Rags</p></div>${img("garage")}</section>
+${cta("Got something that needs to go?", "We'd be glad to have the work.")}
 `);
 
 page("quote", "Free quote | IR Junk", "Send photos of your junk and get a price in writing from IR Junk in McKinney, TX.", `
