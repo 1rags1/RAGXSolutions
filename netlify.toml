@@ -105,6 +105,18 @@
   to = "/.netlify/functions/checkout"
   status = 200
 
+[[redirects]]
+  from = "/api/junk-lead"
+  to = "/.netlify/functions/junk-lead"
+  status = 200
+
+# IR Junk: junk.ragxsolutions.com serves the /junk folder. Keep this below the /api rules, because the first match wins.
+[[redirects]]
+  from = "https://junk.ragxsolutions.com/*"
+  to = "/junk/:splat"
+  status = 200
+  force = true
+
 # Old pages from the previous site
 [[redirects]]
   from = "/website-service*"

@@ -1,0 +1,158 @@
+(function () {
+  "use strict";
+  var MAX_PHOTOS = 6;
+  var form = document.getElementById("form");
+  var f = form.elements;
+  var input = document.getElementById("photos");
+  var thumbs = document.getElementById("thumbs");
+  var status = document.getElementById("status");
+  var button = form.querySelector("[type=submit]");
+  var photos = []; // JPEG data URLs, already shrunk
+  var busy = false; // photos still being read
+
+  function err(field, msg) {
+    document.getElementById("e-" + field).textContent = msg;
+    var el = document.getElementById(field);
+    if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+  }
+
+  // Hero chips add or remove an item in "What's going?".
+  document.querySelectorAll(".chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var item = chip.dataset.item;
+      var on = chip.getAttribute("aria-pressed") !== "true";
+      chip.setAttribute("aria-pressed", String(on));
+      var list = f.items.value.split(",").map(function (s) { return s.trim(); }).filter(function (s) { return s && s !== item; });
+      if (on) list.push(item);
+      f.items.value = list.join(", ");
+      err("items", "");
+    });
+  });
+
+  // Shrinks a photo so six fit in one request. Redrawing it also drops hidden data such as GPS location.
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        function draw(side, quality) {
+          var k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+          var c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.naturalWidth * k));
+          c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          var ctx = c.getContext("2d");
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          return c.toDataURL("image/jpeg", quality);
+        }
+        var out = draw(1600, 0.75);
+        if (out.length > 850000) out = draw(1200, 0.6);
+        if (out.length > 850000) out = draw(900, 0.5);
+        URL.revokeObjectURL(url);
+        if (out.indexOf("data:image/jpeg") === 0) resolve(out); else reject(new Error("encode"));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("decode")); };
+      img.src = url;
+    });
+  }
+
+  function render() {
+    thumbs.textContent = "";
+    photos.forEach(function (src, i) {
+      var li = document.createElement("li");
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = "Photo " + (i + 1);
+      var x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.setAttribute("aria-label", "Remove photo " + (i + 1));
+      x.addEventListener("click", function () { photos.splice(i, 1); err("photos", ""); render(); input.focus(); });
+      li.append(img, x);
+      thumbs.append(li);
+    });
+    document.getElementById("drop-text").textContent = photos.length ? "Add more photos" : "Add photos";
+  }
+
+  input.addEventListener("change", async function () {
+    var files = Array.from(input.files);
+    input.value = "";
+    if (!files.length || busy) return;
+    var room = MAX_PHOTOS - photos.length;
+    var msg = files.length > room ? "We can take 6 photos here. Text us the rest." : "";
+    busy = true;
+    button.disabled = true;
+    document.getElementById("drop-text").textContent = "Adding photos…";
+    for (var file of files.slice(0, room)) {
+      try { photos.push(await shrink(file)); }
+      catch (e) { msg = "We couldn't open one of those photos. Try a screenshot of it, or text it to us."; }
+    }
+    busy = false;
+    button.disabled = false;
+    err("photos", msg);
+    render();
+  });
+
+  var now = new Date();
+  f.date.min = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  ["items", "zip", "name", "phone"].forEach(function (n) {
+    f[n].addEventListener("input", function () { err(n, ""); });
+  });
+
+  function firstProblem() {
+    var digits = f.phone.value.replace(/\D/g, "");
+    var checks = [
+      ["items", f.items.value.trim(), "Tell us what needs to go."],
+      ["zip", /^\d{5}$/.test(f.zip.value.trim()), "Add your 5-digit ZIP."],
+      ["name", f.name.value.trim(), "Add your name."],
+      ["phone", /^1?\d{10}$/.test(digits), "Add a 10-digit phone number."]
+    ];
+    var first = null;
+    checks.forEach(function (c) {
+      err(c[0], c[1] ? "" : c[2]);
+      if (!c[1] && !first) first = c[0];
+    });
+    return first;
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (busy) return;
+    status.textContent = "";
+    var bad = firstProblem();
+    if (bad) { document.getElementById(bad).focus(); return; }
+
+    var data = { photos: photos.map(function (p) { return p.split(",")[1]; }) };
+    ["items", "stairs", "carry", "zip", "city", "date", "name", "phone", "contact", "website"].forEach(function (n) { data[n] = f[n].value; });
+
+    button.disabled = true;
+    button.textContent = "Sending…";
+    try {
+      var res = await fetch("/api/junk-lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      var out = await res.json().catch(function () { return {}; });
+      if (res.ok && out.ok) {
+        document.getElementById("done-text").textContent = "Thanks, " + data.name.trim().split(/\s+/)[0] + ". We'll look it over and " + (data.contact === "text" ? "text" : "call") + " you with a price and when we can take jobs in your area. Nothing is booked yet.";
+        form.hidden = true;
+        var done = document.getElementById("done");
+        done.hidden = false;
+        done.focus();
+        return;
+      }
+      if (out.field) { err(out.field, out.error); document.getElementById(out.field).focus(); }
+      else throw new Error("send");
+    } catch (x) {
+      status.textContent = "That didn't send. Your answers are still here, so try again, or text us instead.";
+    }
+    button.disabled = false;
+    button.textContent = "Check availability";
+  });
+
+  // The phone bar steps aside while the form is on screen.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (en) {
+      document.getElementById("bar").classList.toggle("off", en[0].isIntersecting);
+    }).observe(document.getElementById("quote"));
+  }
+})();
