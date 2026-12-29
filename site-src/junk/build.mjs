@@ -47,7 +47,12 @@ function page(slug, title, desc, body, { script = "", bar = true } = {}) {
 <meta property="og:url" content="${URL_}/${path}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
-<meta property="og:image" content="${URL_}/og.jpg">
+<meta property="og:site_name" content="IR Junk">
+<meta property="og:image" content="${URL_}/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white pickup with the IR Junk logo on the side, loaded with a couch, boxes and a lamp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
