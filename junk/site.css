@@ -83,7 +83,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700;font-size:
 .area{display:grid;grid-template-columns:1fr 1.5fr;gap:32px 64px;align-items:start}
 .area p{margin-top:18px;max-width:26em;color:var(--mute)}.area .more{color:var(--ink)}
 .cities{display:flex;flex-wrap:wrap;gap:.05em .5em;font-size:clamp(2.5rem,6.6vw,5.5rem);font-weight:750;letter-spacing:-.05em;line-height:1.08}
-.cities li:nth-child(n+4){color:#6f7a70}
+.cities li:nth-child(n+2){color:#6f7a70}
 
 .ask{display:grid;grid-template-columns:1fr 1.5fr;gap:28px 64px}
 details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
