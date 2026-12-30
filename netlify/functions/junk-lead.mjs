@@ -3,8 +3,8 @@
 import nodemailer from 'nodemailer';
 import handler from '../../lib/junk-handler.js';
 
-// The owner paused the form on 2026-12-29 while the site is under maintenance. False turns it back on.
-const PAUSED = true;
+// Set to true to turn the form off (for example during maintenance).
+const PAUSED = false;
 
 function send(build) {
   const user = process.env.SMTP_USER;
@@ -12,10 +12,10 @@ function send(build) {
   return nodemailer.createTransport({ service: 'gmail', auth: { user, pass: process.env.SMTP_PASS } }).sendMail(build(receiver, user));
 }
 
-export default async (req) => {
+export default async (req, context) => {
   const { status, body } = await handler.handleJunkLead(
     { method: req.method, origin: req.headers.get('origin'), raw: req.method === 'POST' ? await req.text() : '' },
-    { paused: PAUSED, send }
+    { live: context.deploy?.context === 'production', paused: PAUSED, send }
   );
   return Response.json(body, { status });
 };
