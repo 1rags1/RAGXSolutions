@@ -3,6 +3,9 @@
 const nodemailer = require('nodemailer');
 const { parseJunkLead, junkLeadEmail } = require('../../lib/junk-lead');
 
+// The owner paused the form on 2026-12-29 while the site is under maintenance. False turns it back on.
+const PAUSED = true;
+
 const json = (statusCode, body) => ({
   statusCode,
   headers: { 'Content-Type': 'application/json' },
@@ -24,6 +27,8 @@ exports.handler = async (event) => {
 
   const { lead, error, field } = parseJunkLead(body);
   if (error) return json(400, { error, field });
+
+  if (PAUSED) return json(503, { error: 'The form is paused. Please text us instead.' });
 
   try {
     const user = process.env.SMTP_USER;

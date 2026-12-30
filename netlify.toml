@@ -115,6 +115,34 @@
   to = "/.netlify/functions/junk-lead"
   status = 200
 
+# --- IR JUNK MAINTENANCE START (owner asked 2026-12-29). To bring the site back, delete down to MAINTENANCE END
+# and set PAUSED to false in netlify/functions/junk-lead.js. ---
+[[redirects]]
+  from = "https://junk.ragxsolutions.com/preview.jpg"
+  to = "/junk/preview.jpg"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://junk.ragxsolutions.com/favicon.svg"
+  to = "/junk/favicon.svg"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://junk.ragxsolutions.com/*"
+  to = "/junk-down.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/junk/*"
+  to = "/junk-down.html"
+  status = 200
+  force = true
+
+# --- IR JUNK MAINTENANCE END ---
+
 # IR Junk: junk.ragxsolutions.com serves the /junk folder. Keep this below the /api rules, because the first match wins.
 # Netlify rewrites the pages' own links to /junk/..., so send those to the short address.
 [[redirects]]

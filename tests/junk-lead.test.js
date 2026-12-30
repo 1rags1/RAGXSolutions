@@ -55,3 +55,8 @@ test('the honeypot and wrong methods never send email', async () => {
   const res = await handler({ httpMethod: 'POST', body: JSON.stringify({ ...good, website: 'spam.example' }) });
   assert.equal(res.statusCode, 200);
 });
+
+test('while the site is under maintenance, a complete request is refused and no email goes out', async () => {
+  const { handler } = require('../netlify/functions/junk-lead');
+  assert.equal((await handler({ httpMethod: 'POST', body: JSON.stringify(good) })).statusCode, 503);
+});

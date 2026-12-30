@@ -1,6 +1,6 @@
 // Builds the IR Junk site into /junk. Usage: node site-src/junk/build.mjs
 // Phone, prices, cities and items live here, so change them once and rebuild.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -203,4 +203,38 @@ page("privacy", "Privacy | IR Junk", "How IR Junk uses the details and photos yo
 <h2>Who sees it</h2><p>The two of us, and the services that run this site, our email and our phones. We don't sell your information, and we never share phone numbers or text consent with anyone for marketing.</p>
 <h2>Texts</h2><p>We text you about your request if you choose "Text me", text us first, or ask us to. The number of messages varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.</p>
 <h2>See or delete your information</h2><p>Email <a href="mailto:ragxsolutions@gmail.com">ragxsolutions@gmail.com</a> and we'll take care of it. This site is run by Raghav Prabhune in McKinney, Texas, who also runs <a href="https://ragxsolutions.com">RAGX Solutions</a>.</p></section>`);
+// Shown for every junk address while the maintenance rules in netlify.toml are on. Self-contained, because those rules cover the css and fonts too.
+const font = readFileSync(new URL("../../junk/figtree.woff2", import.meta.url)).toString("base64");
+writeFileSync(new URL("../../junk-down.html", import.meta.url), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IR Junk | Back soon</title>
+<meta name="description" content="Our site is down for maintenance. Text or email us and we'll get you a price.">
+<meta name="theme-color" content="#1f4a33">
+<meta property="og:title" content="IR Junk | Back soon">
+<meta property="og:description" content="Our site is down for maintenance. Text or email us and we'll get you a price.">
+<meta property="og:image" content="${URL_}/preview.jpg">
+<style>
+@font-face{font-family:Figtree;src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:300 900}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100svh;display:grid;align-content:center;padding:32px 24px;background:#1f4a33;color:#fff;font:400 1.1875rem/1.5 Figtree,system-ui,sans-serif}
+main{width:100%;max-width:560px;margin:auto}
+.logo{display:flex;align-items:center;gap:14px;font-weight:800;font-size:1.625rem;letter-spacing:-.04em}.logo svg{width:56px;height:56px}
+h1{margin:44px 0 16px;font-size:clamp(2.5rem,9vw,4rem);line-height:1.03;letter-spacing:-.045em}
+a{display:block;margin-top:14px;padding:17px 22px;border:2px solid #f4c435;border-radius:10px;color:#fff;font-weight:700;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.main{margin-top:32px;background:#f4c435;color:#1f4a33}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body><main>
+<div class="logo">${mark}<span>IR Junk</span></div>
+<h1>We're fixing up our site.</h1>
+<p>We're down for maintenance and will be back soon. Got junk that needs to go? Text us a few photos and your ZIP, and we'll get you a price.</p>
+<a class="main" href="${SMS}">Text ${PHONE.show}</a>
+<a href="mailto:ragxsolutions@gmail.com">Email ragxsolutions@gmail.com</a>
+</main></body>
+</html>
+`);
 console.log("Built IR Junk site");
