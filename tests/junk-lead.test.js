@@ -55,17 +55,17 @@ test('a request with a link carries a warning', () => {
 });
 
 const { handleJunkLead } = require('../lib/junk-handler');
-async function post(body, over = {}, paused = false) {
+async function post(body, over = {}, paused = false, live = true) {
   let sent = 0;
   const req = { method: 'POST', origin: 'https://junk.ragxsolutions.com', raw: JSON.stringify(body), ...over };
-  const res = await handleJunkLead(req, { paused, send: async (build) => { build('to@example.com', 'from@example.com'); sent += 1; } });
+  const res = await handleJunkLead(req, { live, paused, send: async (build) => { build('to@example.com', 'from@example.com'); sent += 1; } });
   return [res.status, sent];
 }
 const real = { ...good, elapsed: 20000 };
 
 test('a real request sends exactly one email', async () => {
   assert.deepEqual(await post(real), [200, 1]);
-  assert.deepEqual(await post(real, { origin: 'https://deploy-preview-16--tourmaline-dusk-b3c003.netlify.app' }), [200, 1]);
+  assert.deepEqual(await post(real, {}, false, false), [503, 0]); // test copies of the site never send email
 });
 
 test('bots, other sites, bad input and wrong methods never send email', async () => {
@@ -75,9 +75,16 @@ test('bots, other sites, bad input and wrong methods never send email', async ()
   assert.deepEqual(await post({ ...real, website: 'spam.example' }), [200, 0]);
   assert.deepEqual(await post({ ...real, elapsed: 200 }), [400, 0]);
   assert.deepEqual(await post(good), [400, 0]);
-  for (const origin of [null, '', 'https://evil.example', 'https://junk.ragxsolutions.com.evil.example', 'http://junk.ragxsolutions.com']) assert.deepEqual(await post(real, { origin }), [403, 0]);
+  for (const origin of [null, '', 'https://deploy-preview-16--tourmaline-dusk-b3c003.netlify.app', 'https://evil.example', 'https://junk.ragxsolutions.com.evil.example', 'http://junk.ragxsolutions.com']) assert.deepEqual(await post(real, { origin }), [403, 0]);
 });
 
 test('while the site is under maintenance, a complete request is refused and no email goes out', async () => {
   assert.deepEqual(await post(real, {}, true), [503, 0]);
+});
+
+test('strange input is refused without crashing or emailing', async () => {
+  const bad = { toString: 1, valueOf: 1 };
+  for (const body of [null, 5, 'x', [], bad, { ...real, name: bad }, { ...real, items: bad }, { ...real, photos: [bad] }, { ...real, photos: ['PHN2Zz4='] }, { ...real, elapsed: bad }]) {
+    assert.deepEqual(await post(body), [400, 0], JSON.stringify(body));
+  }
 });

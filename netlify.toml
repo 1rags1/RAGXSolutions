@@ -100,9 +100,10 @@
   status = 404
   force = true
 
+# The two form functions own these addresses. This keeps the junk host rules below from catching them.
 [[redirects]]
   from = "/api/contact"
-  to = "/.netlify/functions/contact"
+  to = "/api/contact"
   status = 200
 
 [[redirects]]
@@ -110,39 +111,10 @@
   to = "/.netlify/functions/checkout"
   status = 200
 
-# The quote form's function owns this address. This keeps the junk host rules below from catching it.
 [[redirects]]
   from = "/api/junk-lead"
   to = "/api/junk-lead"
   status = 200
-
-# --- IR JUNK MAINTENANCE START (owner asked 2026-12-29). To bring the site back, delete down to MAINTENANCE END
-# and set PAUSED to false in netlify/functions/junk-lead.mjs. ---
-[[redirects]]
-  from = "https://junk.ragxsolutions.com/preview.jpg"
-  to = "/junk/preview.jpg"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://junk.ragxsolutions.com/favicon.svg"
-  to = "/junk/favicon.svg"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://junk.ragxsolutions.com/*"
-  to = "/junk-down.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/junk/*"
-  to = "/junk-down.html"
-  status = 200
-  force = true
-
-# --- IR JUNK MAINTENANCE END ---
 
 # IR Junk: junk.ragxsolutions.com serves the /junk folder. Keep this below the /api rules, because the first match wins.
 # Netlify rewrites the pages' own links to /junk/..., so send those to the short address.
