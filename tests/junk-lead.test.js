@@ -48,15 +48,36 @@ test('email carries every answer, the photos, and no line breaks in the subject'
   assert.ok(Buffer.isBuffer(mail.attachments[0].content));
 });
 
-test('the honeypot and wrong methods never send email', async () => {
-  const { handler } = require('../netlify/functions/junk-lead');
-  assert.equal((await handler({ httpMethod: 'GET' })).statusCode, 405);
-  assert.equal((await handler({ httpMethod: 'POST', body: 'nope' })).statusCode, 400);
-  const res = await handler({ httpMethod: 'POST', body: JSON.stringify({ ...good, website: 'spam.example' }) });
-  assert.equal(res.statusCode, 200);
+test('a request with a link carries a warning', () => {
+  const text = (items) => junkLeadEmail(parseJunkLead({ ...good, items }).lead, 'to@example.com', 'from@example.com').text;
+  assert.ok(text('see https://x.example').includes('WATCH OUT'));
+  assert.ok(!text('Old couch').includes('WATCH OUT'));
+});
+
+const { handleJunkLead } = require('../lib/junk-handler');
+async function post(body, over = {}, paused = false) {
+  let sent = 0;
+  const req = { method: 'POST', origin: 'https://junk.ragxsolutions.com', raw: JSON.stringify(body), ...over };
+  const res = await handleJunkLead(req, { paused, send: async (build) => { build('to@example.com', 'from@example.com'); sent += 1; } });
+  return [res.status, sent];
+}
+const real = { ...good, elapsed: 20000 };
+
+test('a real request sends exactly one email', async () => {
+  assert.deepEqual(await post(real), [200, 1]);
+  assert.deepEqual(await post(real, { origin: 'https://deploy-preview-16--tourmaline-dusk-b3c003.netlify.app' }), [200, 1]);
+});
+
+test('bots, other sites, bad input and wrong methods never send email', async () => {
+  assert.deepEqual(await post(real, { method: 'GET' }), [405, 0]);
+  assert.deepEqual(await post(real, { raw: 'nope' }), [400, 0]);
+  assert.deepEqual(await post(real, { raw: 'null' }), [400, 0]);
+  assert.deepEqual(await post({ ...real, website: 'spam.example' }), [200, 0]);
+  assert.deepEqual(await post({ ...real, elapsed: 200 }), [400, 0]);
+  assert.deepEqual(await post(good), [400, 0]);
+  for (const origin of [null, '', 'https://evil.example', 'https://junk.ragxsolutions.com.evil.example', 'http://junk.ragxsolutions.com']) assert.deepEqual(await post(real, { origin }), [403, 0]);
 });
 
 test('while the site is under maintenance, a complete request is refused and no email goes out', async () => {
-  const { handler } = require('../netlify/functions/junk-lead');
-  assert.equal((await handler({ httpMethod: 'POST', body: JSON.stringify(good) })).statusCode, 503);
+  assert.deepEqual(await post(real, {}, true), [503, 0]);
 });

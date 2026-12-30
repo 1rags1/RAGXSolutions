@@ -39,6 +39,7 @@ function page(slug, title, desc, body, { script = "", bar = true } = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'">
 <title>${title}</title>
 <meta name="description" content="${desc}">
 <meta name="theme-color" content="#fcfbf8">

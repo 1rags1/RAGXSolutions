@@ -110,13 +110,14 @@
   to = "/.netlify/functions/checkout"
   status = 200
 
+# The quote form's function owns this address. This keeps the junk host rules below from catching it.
 [[redirects]]
   from = "/api/junk-lead"
-  to = "/.netlify/functions/junk-lead"
+  to = "/api/junk-lead"
   status = 200
 
 # --- IR JUNK MAINTENANCE START (owner asked 2026-12-29). To bring the site back, delete down to MAINTENANCE END
-# and set PAUSED to false in netlify/functions/junk-lead.js. ---
+# and set PAUSED to false in netlify/functions/junk-lead.mjs. ---
 [[redirects]]
   from = "https://junk.ragxsolutions.com/preview.jpg"
   to = "/junk/preview.jpg"
@@ -193,6 +194,8 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
 [[headers]]
   for = "/assets/fonts/*"
