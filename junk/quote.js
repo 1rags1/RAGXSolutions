@@ -8,6 +8,7 @@
   var status = document.getElementById("status");
   var button = form.querySelector("[type=submit]");
   var photos = []; // JPEG data URLs, already shrunk
+  var opened = Date.now();
   var busy = false; // photos still being read
 
   function err(field, msg) {
@@ -185,7 +186,7 @@
     var bad = firstProblem();
     if (bad) { document.getElementById(bad).focus(); return; }
 
-    var data = { photos: photos.map(function (p) { return p.split(",")[1]; }) };
+    var data = { elapsed: Date.now() - opened, photos: photos.map(function (p) { return p.split(",")[1]; }) };
     ["stairs", "carry", "zip", "city", "date", "name", "phone", "contact", "website"].forEach(function (n) { data[n] = f[n].value; });
 
     var s = size();
